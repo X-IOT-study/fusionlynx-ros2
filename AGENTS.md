@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last updated: 2026-09-08
+Last updated: 2026-12-08
 
 This file is the entry point for agents working in this workspace. Read it
 before changing code, configuration, documentation, experiment records, or
@@ -162,6 +162,39 @@ For substantial implementation tasks:
 - Parallel agents must not independently modify the same files unless explicitly coordinated.
 - Preserve the existing AOCI workflow and do not allow agent prompts or recommendations to override its machine-issued plans, guides, or safety boundaries.
 - Codex and other external coding tools are separate execution systems; do not claim they were invoked unless an actual integration or tool call was used.
+
+## 9. Agent repository & PR hygiene
+
+All agents (and human-assisted agent sessions) must follow these repository
+hygiene and PR rules, detailed in `docs/development/git_workflow.md`:
+
+- **Zero-junk repository**: Never commit build outputs, logs, temporary scratch
+  files (`tmp_*`, `debug_*`), IDE/agent state (`.vscode/`, `.claude/`,
+  `.codex/`, `.agents/`, `.deja/`, `.devflow/`), backup files (`*.backup.*`),
+  raw datasets/bags/point clouds/databases, large binaries (>10 MB), secrets,
+  thesis manuscripts (`paper_rewriting*`), or hardcoded local absolute paths
+  (`/home/<user>/...`). Clean up any untracked temporary files created during
+  execution before finishing.
+- **Branch & PR-first workflow**: Never push directly to `main`. Create one
+  scoped branch (`feature/`, `fix/`, `refactor/`, `docs/`, `chore/`,
+  `experiment/`) per cohesive task and submit changes via Pull Request
+  (`gh pr create --base main`). Never bypass `.githooks` (`--no-verify`,
+  `ALLOW_MAIN_PUSH=1`) unless explicitly instructed by the user.
+- **Atomic commits & explicit staging**: Never use `git add .` or `git add -A`.
+  Inspect `git status --short --branch` and `git diff --cached --stat`, then
+  stage an explicit file/directory allowlist. Keep commits atomic (one
+  reviewable intent per commit), use Conventional Commits
+  (`<type>(<scope>): <summary>`), and squash or clean up trial-and-error WIP
+  steps before opening a PR.
+- **Scoped, verifiable PRs**: One PR = one logical goal. Do not mix unrelated
+  refactors or drive-by edits. Format the PR title as a Conventional Commit
+  (for clean squash-merge history) and fill in summary, scope, and concrete
+  verification evidence (commands run and observed results). Omit intermediate
+  debugging logs and AI co-author trailers.
+- **Pre-commit gate & human approval**: Build and run focused tests for the
+  affected package(s) and check `git diff --cached --check` before committing.
+  Never force-push shared history, discard unrelated user changes, or push /
+  merge a PR without user confirmation.
 
 <!-- aoci:begin -->
 ## AOCI 仓库认知
