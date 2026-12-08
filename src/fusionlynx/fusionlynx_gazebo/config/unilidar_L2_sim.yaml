@@ -16,8 +16,8 @@
             time_offset_lidar_to_imu: 0.0
 
         preprocess:
-            # lidar_type: 5 uses Preprocess::unilidar_handler (true 4D unilidar_ros::Point
-            # with x, y, z, intensity, ring[0..17], time[sec] for continuous-time motion deskewing)
+            # lidar_type: 5 uses Preprocess::unilidar_handler (unilidar_ros::Point binary layout:
+            # x, y, z, intensity, ring[0..35], time=0.0 for instantaneous Gazebo ray_sensor scans)
             lidar_type: 5
             scan_line: 36
             blind: 0.35

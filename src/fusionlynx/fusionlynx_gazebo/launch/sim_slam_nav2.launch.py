@@ -57,6 +57,7 @@ def generate_launch_description():
             name="behavior_server",
             output="screen",
             parameters=[nav2_params, {"use_sim_time": True}],
+            remappings=[("cmd_vel", "cmd_vel_nav")],
         ),
         Node(
             package="nav2_bt_navigator",
@@ -117,6 +118,16 @@ def generate_launch_description():
                 default_value="true",
                 description="Delete RTAB-Map database on start (set false to reload an existing persistent map).",
             ),
+            DeclareLaunchArgument(
+                "wheel_odom_noise",
+                default_value="true",
+                description="Enable simulated mecanum slip and Gaussian noise on /motioncore/wheel_odom.",
+            ),
+            DeclareLaunchArgument(
+                "wheel_odom_seed",
+                default_value="42",
+                description="RNG seed for wheel_odom_sim_node.",
+            ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     PathJoinSubstitution(
@@ -131,7 +142,10 @@ def generate_launch_description():
                     "run_fast_lio": "true",
                     "run_state_fusion": "true",
                     "run_mapping": "true",
+                    "mapping_database_path": LaunchConfiguration("mapping_database_path"),
                     "delete_db_on_start": LaunchConfiguration("delete_db_on_start"),
+                    "wheel_odom_noise": LaunchConfiguration("wheel_odom_noise"),
+                    "wheel_odom_seed": LaunchConfiguration("wheel_odom_seed"),
                 }.items(),
             ),
             TimerAction(period=9.0, actions=nav2_nodes),

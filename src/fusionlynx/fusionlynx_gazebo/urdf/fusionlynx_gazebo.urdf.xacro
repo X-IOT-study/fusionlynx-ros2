@@ -48,6 +48,7 @@
   <!-- Publish odom -> base_link TF from planar_move ONLY when state_fusion_backend is disabled -->
   <xacro:arg name="publish_sim_odom_tf" default="false"/>
   <xacro:arg name="wheel_odom_frame" default="odom_wheel"/>
+  <xacro:arg name="raw_wheel_odom_topic" default="/sim/planar_odom_raw"/>
 
   <xacro:property name="base_link" value="$(arg base_link)"/>
   <xacro:property name="imu_link" value="$(arg imu_link)"/>
@@ -148,12 +149,12 @@
     <material>Gazebo/DarkGrey</material>
   </gazebo>
 
-  <!-- Holonomic mecanum base drive: subscribes /cmd_vel, publishes /motioncore/wheel_odom -->
+  <!-- Holonomic mecanum base drive: subscribes /cmd_vel, publishes raw kinematic odom to wheel_odom_sim_node -->
   <gazebo>
     <plugin name="fusionlynx_planar_move" filename="libgazebo_ros_planar_move.so">
       <ros>
         <remapping>cmd_vel:=/cmd_vel</remapping>
-        <remapping>odom:=/motioncore/wheel_odom</remapping>
+        <remapping>odom:=$(arg raw_wheel_odom_topic)</remapping>
       </ros>
       <update_rate>50.0</update_rate>
       <publish_rate>50.0</publish_rate>
@@ -196,7 +197,7 @@
     </plugin>
   </gazebo>
 
-  <!-- Simulated Unitree 4D UniLidar L2 (360 deg x 96 deg dome FOV, 18 rings) -> /unilidar/cloud_raw -->
+  <!-- Simulated Unitree 4D UniLidar L2 (360 deg x 96 deg dome FOV, 36 rings) -> /unilidar/cloud_raw -->
   <gazebo reference="${lidar_link}">
     <sensor name="unilidar_l2" type="ray">
       <always_on>true</always_on>

@@ -1,0 +1,280 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="warehouse_lab_cyberpunk">
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- Restrained Dark-Tech Industrial Atmosphere: 90% matte slate/gunmetal + 10% surgical cyan/amber neon -->
+    <scene>
+      <ambient>0.14 0.17 0.23 1.0</ambient>
+      <background>0.025 0.035 0.06 1.0</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>-9.4 -8.2 8.6 0 0.70 0.72</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+    <!-- Cool steel-blue architectural key light (preserves crisp 3D depth & shadows) -->
+    <light name="sun_cyber_key" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 12 0 0 0</pose>
+      <diffuse>0.46 0.56 0.70 1</diffuse>
+      <specular>0.38 0.48 0.62 1</specular>
+      <direction>-0.35 0.22 -0.90</direction>
+    </light>
+
+    <!-- Central crisp cyan overhead light pool -->
+    <light name="tech_cyan_center" type="point">
+      <pose>0 0 3.3 0 0 0</pose>
+      <diffuse>0.26 0.72 0.88 1</diffuse>
+      <specular>0.35 0.85 1.00 1</specular>
+      <attenuation>
+        <range>24</range>
+        <constant>0.40</constant>
+        <linear>0.03</linear>
+        <quadratic>0.005</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- Subtle cool-cyan & warm-amber corner rim accents (no magenta blowout) -->
+    <light name="tech_cyan_ne" type="point">
+      <pose>6.2 5.2 3.1 0 0 0</pose>
+      <diffuse>0.14 0.62 0.82 1</diffuse>
+      <specular>0.22 0.75 0.95 1</specular>
+      <attenuation>
+        <range>16</range>
+        <constant>0.45</constant>
+        <linear>0.06</linear>
+        <quadratic>0.012</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <light name="tech_cyan_sw" type="point">
+      <pose>-6.2 -5.2 3.1 0 0 0</pose>
+      <diffuse>0.14 0.62 0.82 1</diffuse>
+      <specular>0.22 0.75 0.95 1</specular>
+      <attenuation>
+        <range>16</range>
+        <constant>0.45</constant>
+        <linear>0.06</linear>
+        <quadratic>0.012</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <light name="tech_violet_nw" type="point">
+      <pose>-6.2 5.2 3.1 0 0 0</pose>
+      <diffuse>0.48 0.20 0.56 1</diffuse>
+      <specular>0.62 0.28 0.70 1</specular>
+      <attenuation>
+        <range>16</range>
+        <constant>0.48</constant>
+        <linear>0.06</linear>
+        <quadratic>0.014</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <light name="tech_amber_se" type="point">
+      <pose>6.2 -5.2 3.1 0 0 0</pose>
+      <diffuse>0.68 0.40 0.14 1</diffuse>
+      <specular>0.82 0.52 0.20 1</specular>
+      <attenuation>
+        <range>16</range>
+        <constant>0.48</constant>
+        <linear>0.06</linear>
+        <quadratic>0.014</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+    </model>
+
+    <!-- Identical collision geometry to warehouse_lab.world; restrained dark-tech industrial shaders -->
+    <model name="warehouse_lab_env">
+      <static>true</static>
+      <link name="env_link">
+        <collision name="lidar_collision">
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_collision.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        </collision>
+        <visual name="vis_floor_concrete">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_floor_concrete.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.07 0.09 0.13 1</ambient>
+            <diffuse>0.12 0.15 0.20 1</diffuse>
+            <specular>0.36 0.44 0.54 1</specular>
+            <emissive>0.005 0.008 0.012 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_wall_plaster">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_wall_plaster.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.09 0.11 0.16 1</ambient>
+            <diffuse>0.16 0.20 0.27 1</diffuse>
+            <specular>0.20 0.26 0.34 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_steel_dark">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_steel_dark.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.08 0.11 0.16 1</ambient>
+            <diffuse>0.16 0.21 0.28 1</diffuse>
+            <specular>0.72 0.80 0.90 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <!-- Restrained anodized industrial copper-amber racks (preserves 3D shading; NO flat pink blowout) -->
+        <visual name="vis_safety_orange">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_safety_orange.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.26 0.12 0.06 1</ambient>
+            <diffuse>0.62 0.28 0.10 1</diffuse>
+            <specular>0.55 0.38 0.22 1</specular>
+            <emissive>0.14 0.05 0.01 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_wood_crate">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_wood_crate.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.14 0.12 0.10 1</ambient>
+            <diffuse>0.28 0.23 0.18 1</diffuse>
+            <specular>0.24 0.20 0.16 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <!-- Deep brushed satin cyan-slate tech panels (crisp shading, restrained emissive rim) -->
+        <visual name="vis_teal_panel">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_teal_panel.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.05 0.19 0.26 1</ambient>
+            <diffuse>0.09 0.36 0.48 1</diffuse>
+            <specular>0.65 0.80 0.90 1</specular>
+            <emissive>0.02 0.14 0.20 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_light_emissive">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_light_emissive.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.20 0.86 1.00 1</ambient>
+            <diffuse>0.35 0.94 1.00 1</diffuse>
+            <specular>0.50 0.95 1.00 1</specular>
+            <emissive>0.28 0.88 1.00 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Visual-only (zero collision) razor-thin architectural neon guide rails -->
+    <model name="cyberpunk_neon_guides">
+      <static>true</static>
+      <link name="guides_link">
+        <visual name="floor_strip_north">
+          <pose>0 7.86 0.005 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>19.4 0.045 0.006</size></box></geometry>
+          <material>
+            <ambient>0.0 0.85 1.0 1</ambient>
+            <diffuse>0.0 0.85 1.0 1</diffuse>
+            <emissive>0.0 0.82 0.98 1</emissive>
+          </material>
+        </visual>
+        <visual name="floor_strip_south">
+          <pose>0 -7.86 0.005 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>19.4 0.045 0.006</size></box></geometry>
+          <material>
+            <ambient>0.0 0.85 1.0 1</ambient>
+            <diffuse>0.0 0.85 1.0 1</diffuse>
+            <emissive>0.0 0.82 0.98 1</emissive>
+          </material>
+        </visual>
+        <visual name="floor_strip_east">
+          <pose>9.86 0 0.005 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>0.045 15.6 0.006</size></box></geometry>
+          <material>
+            <ambient>0.92 0.16 0.48 1</ambient>
+            <diffuse>0.92 0.16 0.48 1</diffuse>
+            <emissive>0.85 0.12 0.44 1</emissive>
+          </material>
+        </visual>
+        <visual name="floor_strip_west">
+          <pose>-9.86 0 0.005 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>0.045 15.6 0.006</size></box></geometry>
+          <material>
+            <ambient>0.92 0.16 0.48 1</ambient>
+            <diffuse>0.92 0.16 0.48 1</diffuse>
+            <emissive>0.85 0.12 0.44 1</emissive>
+          </material>
+        </visual>
+        <visual name="center_axis_x">
+          <pose>0 0 0.004 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>6.0 0.03 0.004</size></box></geometry>
+          <material>
+            <ambient>0.0 0.58 0.78 1</ambient>
+            <diffuse>0.0 0.58 0.78 1</diffuse>
+            <emissive>0.0 0.48 0.68 1</emissive>
+          </material>
+        </visual>
+        <visual name="center_axis_y">
+          <pose>0 0 0.004 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>0.03 11.0 0.004</size></box></geometry>
+          <material>
+            <ambient>0.0 0.58 0.78 1</ambient>
+            <diffuse>0.0 0.58 0.78 1</diffuse>
+            <emissive>0.0 0.48 0.68 1</emissive>
+          </material>
+        </visual>
+        <visual name="wall_neon_north">
+          <pose>0 7.90 2.95 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>19.2 0.04 0.05</size></box></geometry>
+          <material>
+            <ambient>0.0 0.90 1.0 1</ambient>
+            <diffuse>0.0 0.90 1.0 1</diffuse>
+            <emissive>0.0 0.88 1.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="wall_neon_south">
+          <pose>0 -7.90 2.95 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><box><size>19.2 0.04 0.05</size></box></geometry>
+          <material>
+            <ambient>0.92 0.16 0.48 1</ambient>
+            <diffuse>0.92 0.16 0.48 1</diffuse>
+            <emissive>0.85 0.12 0.44 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,30 @@
+/* Seamless Dark-Tech Cyberpunk Qt Stylesheet for RViz2 */
+QMainWindow, QWidget, QToolBar, QMenuBar, QStatusBar, QFrame, QDockWidget {
+    background-color: #070A12;
+    color: #B8D4E8;
+    border: none;
+}
+QMenuBar::item:selected, QToolButton:hover, QToolButton:checked {
+    background-color: #102438;
+    color: #00E5FF;
+    border: 1px solid #00E5FF;
+    border-radius: 3px;
+}
+QToolBar {
+    spacing: 4px;
+    padding: 2px;
+    border-bottom: 1px solid #12263A;
+}
+QStatusBar {
+    border-top: 1px solid #12263A;
+    color: #5C829E;
+}
+QScrollBar {
+    background: #070A12;
+    width: 6px;
+    height: 6px;
+}
+QScrollBar::handle {
+    background: #1B3650;
+    border-radius: 3px;
+}
