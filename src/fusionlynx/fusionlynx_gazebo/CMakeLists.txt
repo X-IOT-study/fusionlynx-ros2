@@ -14,6 +14,7 @@ install(
 
 install(
   PROGRAMS
+    scripts/persistent_map_viz_node.py
     scripts/run_slam_demo.py
     scripts/run_slam_nav2_demo.py
     scripts/unilidar_4d_sim_node.py

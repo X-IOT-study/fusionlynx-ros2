@@ -24,6 +24,7 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import PointCloud2
+from visualization_msgs.msg import Marker, MarkerArray
 import tf2_ros
 
 
@@ -51,10 +52,13 @@ class SlamNav2Evaluator(Node):
 
         self.grid_cells = 0
         self.grid_known = 0
+        self.grid_free = 0
         self.grid_occupied = 0
         self.grid_msgs = 0
+        self.last_grid_msg = None
         self.cloud_points = 0
         self.cloud_msgs = 0
+        self.persistent_3d_points = 0
 
         # Synchronized trajectory logs: list of (t_rel, x, y, yaw)
         self.t0 = None
@@ -81,8 +85,12 @@ class SlamNav2Evaluator(Node):
 
         best_effort = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(PointCloud2, "/rtabmap/cloud_map", self._cloud_cb, best_effort)
+        self.create_subscription(
+            PointCloud2, "/fusionlynx/persistent_map_cloud", self._persistent_cloud_cb, map_qos
+        )
 
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.marker_pub = self.create_publisher(MarkerArray, "/fusionlynx/nav2_goal_markers", map_qos)
         self.nav_client = ActionClient(self, NavigateToPose, "navigate_to_pose")
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
@@ -149,14 +157,102 @@ class SlamNav2Evaluator(Node):
 
     def _grid_cb(self, msg):
         self.grid_msgs += 1
+        self.last_grid_msg = msg
         data = np.asarray(msg.data, dtype=np.int8)
         self.grid_cells = int(data.size)
         self.grid_known = int(np.count_nonzero(data >= 0))
+        self.grid_free = int(np.count_nonzero((data >= 0) & (data < 50)))
         self.grid_occupied = int(np.count_nonzero(data >= 50))
 
     def _cloud_cb(self, msg):
         self.cloud_msgs += 1
         self.cloud_points = max(self.cloud_points, int(msg.width * msg.height))
+
+    def _persistent_cloud_cb(self, msg):
+        self.persistent_3d_points = max(self.persistent_3d_points, int(msg.width * msg.height))
+
+    def publish_waypoint_markers(self, waypoints, states):
+        arr = MarkerArray()
+        now = self.get_clock().now().to_msg()
+        for idx, (label, wx, wy, _wyaw) in enumerate(waypoints):
+            state = states[idx]
+            if state == "done":
+                r, g, b = 0.15, 0.92, 0.45
+            elif state == "active":
+                r, g, b = 1.0, 0.68, 0.05
+            else:
+                r, g, b = 0.0, 0.85, 1.0
+
+            cyl = Marker()
+            cyl.header.frame_id = "map"
+            cyl.header.stamp = now
+            cyl.ns = "nav2_goals"
+            cyl.id = idx * 2
+            cyl.type = Marker.CYLINDER
+            cyl.action = Marker.ADD
+            cyl.pose.position.x = float(wx)
+            cyl.pose.position.y = float(wy)
+            cyl.pose.position.z = 0.05
+            cyl.pose.orientation.w = 1.0
+            cyl.scale.x = 0.48
+            cyl.scale.y = 0.48
+            cyl.scale.z = 0.08
+            cyl.color.r, cyl.color.g, cyl.color.b, cyl.color.a = r, g, b, 0.88
+            arr.markers.append(cyl)
+
+            txt = Marker()
+            txt.header.frame_id = "map"
+            txt.header.stamp = now
+            txt.ns = "nav2_goal_labels"
+            txt.id = idx * 2 + 1
+            txt.type = Marker.TEXT_VIEW_FACING
+            txt.action = Marker.ADD
+            txt.pose.position.x = float(wx)
+            txt.pose.position.y = float(wy)
+            txt.pose.position.z = 0.85
+            txt.pose.orientation.w = 1.0
+            txt.scale.z = 0.38
+            txt.color.r, txt.color.g, txt.color.b, txt.color.a = r, g, b, 1.0
+            txt.text = f"G{idx + 1}" + (" OK" if state == "done" else (" *" if state == "active" else ""))
+            arr.markers.append(txt)
+        self.marker_pub.publish(arr)
+
+    def save_persistent_2d_map(self):
+        if self.last_grid_msg is None:
+            return None
+        map_dir = self.out_dir / "persistent_map"
+        map_dir.mkdir(parents=True, exist_ok=True)
+        msg = self.last_grid_msg
+        w, h = int(msg.info.width), int(msg.info.height)
+        if w <= 0 or h <= 0:
+            return None
+        grid = np.asarray(msg.data, dtype=np.int8).reshape((h, w))
+        # ROS OccupancyGrid row 0 is bottom; PGM row 0 is top
+        img = np.full((h, w), 205, dtype=np.uint8)
+        img[grid == 0] = 254
+        known = grid > 0
+        img[known] = np.clip(254 - (grid[known].astype(np.float32) * 2.54), 0, 254).astype(np.uint8)
+        img = np.flipud(img)
+        pgm_path = map_dir / "warehouse_lab_map.pgm"
+        yaml_path = map_dir / "warehouse_lab_map.yaml"
+        with open(pgm_path, "wb") as f:
+            f.write(f"P5\n{w} {h}\n255\n".encode("ascii"))
+            f.write(img.tobytes())
+        ox = msg.info.origin.position.x
+        oy = msg.info.origin.position.y
+        oyaw = yaw_from_quat(msg.info.origin.orientation)
+        yaml_path.write_text(
+            f"image: warehouse_lab_map.pgm\n"
+            f"mode: trinary\n"
+            f"resolution: {msg.info.resolution:.4f}\n"
+            f"origin: [{ox:.4f}, {oy:.4f}, {oyaw:.4f}]\n"
+            f"negate: 0\n"
+            f"occupied_thresh: 0.65\n"
+            f"free_thresh: 0.25\n",
+            encoding="utf-8",
+        )
+        print(f"  Saved persistent 2D map: {yaml_path} ({w}x{h})")
+        return str(yaml_path)
 
     def has_tf(self, parent: str, child: str) -> bool:
         try:
@@ -310,8 +406,11 @@ class SlamNav2Evaluator(Node):
             "fast_lio_ate_rmse_m": round(l_rmse, 4),
             "grid_map_cells": self.grid_cells,
             "grid_map_known_cells": self.grid_known,
+            "grid_map_free_cells": self.grid_free,
             "grid_map_occupied_cells": self.grid_occupied,
             "rtabmap_3d_points": self.cloud_points,
+            "persistent_3d_points": self.persistent_3d_points,
+            "persistent_map_yaml": self.save_persistent_2d_map(),
             "tf_map_to_odom": self.has_tf("map", "odom"),
             "tf_odom_to_base_link": self.has_tf("odom", "base_link"),
         }
@@ -426,17 +525,32 @@ def main():
             return 1
         node.initial_mapping_sweep()
 
-        # Autonomous Nav2 closed-loop waypoints across warehouse_lab main aisles
+        # Full-scene 10-waypoint stepping loop across all 4 quadrants & aisles of warehouse_lab (20m x 16m).
+        # Stepping <=3.5m per goal ensures RTAB-Map expands /rtabmap/map ahead of each corner target.
         waypoints = [
-            ("G1: East Main Aisle", 1.8, 0.0, -1.57),
-            ("G2: South-East Corner", 1.8, -2.0, 3.14),
-            ("G3: South-West Aisle", -2.0, -2.0, 1.57),
-            ("G4: Return Home Loop", 0.0, 0.0, 0.0),
+            ("G1: North Center", 0.0, 2.4, 0.0),
+            ("G2: North-East Mid", 3.2, 2.4, 0.0),
+            ("G3: North-East Bay", 6.4, 2.4, -1.57),
+            ("G4: South-East Bay", 6.4, -2.4, 3.14),
+            ("G5: South-East Mid", 3.2, -2.4, 3.14),
+            ("G6: South-West Mid", -3.2, -2.4, 3.14),
+            ("G7: South-West Bay", -6.2, -2.4, 1.57),
+            ("G8: North-West Bay", -6.2, 2.4, 0.0),
+            ("G9: North-West Mid", -2.5, 2.4, -0.52),
+            ("G10: Return Home", 0.0, 0.0, 0.0),
         ]
-        for label, wx, wy, wyaw in waypoints:
-            node.navigate_to(label, wx, wy, wyaw, timeout=35.0)
-            node.spin_for(0.6)
+        states = ["pending"] * len(waypoints)
+        node.publish_waypoint_markers(waypoints, states)
+        for idx, (label, wx, wy, wyaw) in enumerate(waypoints):
+            states[idx] = "active"
+            node.publish_waypoint_markers(waypoints, states)
+            ok = node.navigate_to(label, wx, wy, wyaw, timeout=30.0)
+            states[idx] = "done" if ok else "pending"
+            node.publish_waypoint_markers(waypoints, states)
+            node.spin_for(0.4)
 
+        # Brief final showcase hold so full-warehouse persistent 2D+3D map stays clearly visible
+        node.spin_for(2.5)
         node.compute_and_plot()
         return 0
     finally:

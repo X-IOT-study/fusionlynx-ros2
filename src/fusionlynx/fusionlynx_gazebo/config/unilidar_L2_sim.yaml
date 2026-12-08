@@ -3,8 +3,8 @@
         feature_extract_enable: false
         point_filter_num: 1
         max_iteration: 3
-        filter_size_surf: 0.3
-        filter_size_map: 0.3
+        filter_size_surf: 0.15
+        filter_size_map: 0.15
         cube_side_length: 1000.0
         runtime_pos_log_enable: false
         map_file_path: "./test.pcd"
@@ -19,7 +19,7 @@
             # lidar_type: 5 uses Preprocess::unilidar_handler (true 4D unilidar_ros::Point
             # with x, y, z, intensity, ring[0..17], time[sec] for continuous-time motion deskewing)
             lidar_type: 5
-            scan_line: 18
+            scan_line: 36
             blind: 0.35
             timestamp_unit: 0
             scan_rate: 10
@@ -43,7 +43,7 @@
             effect_map_en: false
             map_en: true
             scan_publish_en: true
-            dense_publish_en: false
+            dense_publish_en: true
             scan_bodyframe_pub_en: true
             # state_fusion_backend owns the single dynamic odom -> base_link TF
             tf_en: false

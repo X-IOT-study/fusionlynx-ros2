@@ -1,23 +1,15 @@
-Panels:
-  - Class: rviz_common/Displays
-    Name: Displays
-    Property Tree Widget:
-      Splitter Ratio: 0.5
-    Tree Height: 480
-  - Class: rviz_common/Views
-    Name: Views
-    Splitter Ratio: 0.5
+Panels: []
 Visualization Manager:
   Class: ""
   Displays:
-    - Alpha: 0.25
+    - Alpha: 0.18
       Cell Size: 1.0
       Class: rviz_default_plugins/Grid
-      Color: 90; 100; 115
+      Color: 75; 90; 110
       Enabled: true
       Name: Grid
       Plane: XY
-      Plane Cell Count: 24
+      Plane Cell Count: 28
       Reference Frame: <Fixed Frame>
       Value: true
     - Class: rviz_default_plugins/TF
@@ -31,7 +23,7 @@ Visualization Manager:
           Value: true
         odom:
           Value: true
-      Marker Scale: 0.45
+      Marker Scale: 0.65
       Name: TF
       Show Arrows: true
       Show Axes: true
@@ -52,18 +44,32 @@ Visualization Manager:
       Name: RobotModel
       Visual Enabled: true
       Value: true
-    - Alpha: 0.72
+    - Alpha: 0.90
       Class: rviz_default_plugins/Map
       Color Scheme: map
       Draw Behind: true
       Enabled: true
-      Name: OccupancyGridMap
+      Name: Persistent2DOccupancyGrid
       Topic:
         Depth: 1
         Durability Policy: Transient Local
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /rtabmap/map
+      Use Timestamp: false
+      Value: true
+    - Alpha: 0.25
+      Class: rviz_default_plugins/Map
+      Color Scheme: costmap
+      Draw Behind: true
+      Enabled: false
+      Name: GlobalCostmap
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /global_costmap/costmap
       Use Timestamp: false
       Value: true
     - Alpha: 0.45
@@ -80,16 +86,59 @@ Visualization Manager:
         Value: /local_costmap/costmap
       Use Timestamp: false
       Value: true
+    - Alpha: 0.82
+      Autocompute Intensity Bounds: false
+      Autocompute Value Bounds:
+        Max Value: 2.80
+        Min Value: 0.05
+        Value: false
+      Axis: Z
+      Class: rviz_default_plugins/PointCloud2
+      Color Transformer: AxisColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Min Color: 0; 0; 0
+      Name: Persistent3DMap
+      Position Transformer: XYZ
+      Size (Pixels): 2
+      Style: Points
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /fusionlynx/persistent_map_cloud
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 0.40
+      Class: rviz_default_plugins/PointCloud2
+      Color: 200; 245; 255
+      Color Transformer: FlatColor
+      Decay Time: 0.1
+      Enabled: false
+      Name: Live4DScan
+      Size (Pixels): 2
+      Style: Points
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /fast_lio/cloud_registered_body
+      Value: false
     - Alpha: 1.0
       Buffer Length: 1
       Class: rviz_default_plugins/Path
-      Color: 0; 235; 255
+      Color: 0; 245; 255
       Enabled: true
-      Head Diameter: 0.2
-      Head Length: 0.15
-      Length: 0.2
+      Head Diameter: 0.24
+      Head Length: 0.18
+      Length: 0.24
       Line Style: Billboards
-      Line Width: 0.08
+      Line Width: 0.14
       Name: Nav2GlobalPlan
       Topic:
         Depth: 5
@@ -98,57 +147,77 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /plan
       Value: true
-    - Alpha: 0.95
-      Axis: Z
-      Class: rviz_default_plugins/PointCloud2
-      Color Transformer: AxisColor
-      Decay Time: 1.5
+    - Alpha: 1.0
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 65; 220
       Enabled: true
-      Name: FASTLIO_Scan
-      Size (Pixels): 3
-      Style: Points
+      Line Style: Billboards
+      Line Width: 0.10
+      Name: Nav2LocalPlan
       Topic:
-        Depth: 1
+        Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last
-        Reliability Policy: Best Effort
-        Value: /fast_lio/cloud_registered_body
-      Use rainbow: true
+        Reliability Policy: Reliable
+        Value: /local_plan
       Value: true
-    - Alpha: 0.80
-      Axis: Z
-      Class: rviz_default_plugins/PointCloud2
-      Color Transformer: AxisColor
-      Decay Time: 0
+    - Alpha: 1.0
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 175; 0
       Enabled: true
-      Name: RTABMap_3DCloud
-      Size (Pixels): 2
-      Style: Points
+      Line Style: Billboards
+      Line Width: 0.13
+      Name: CompleteFusedPath
       Topic:
         Depth: 1
-        Durability Policy: Volatile
+        Durability Policy: Transient Local
         History Policy: Keep Last
-        Reliability Policy: Best Effort
-        Value: /rtabmap/cloud_map
-      Use rainbow: false
+        Reliability Policy: Reliable
+        Value: /fusionlynx/fused_path
       Value: true
-    - Angle Tolerance: 0.1
+    - Alpha: 0.70
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 235; 240; 250
+      Enabled: true
+      Line Style: Lines
+      Name: GroundTruthPath
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /fusionlynx/gt_path
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Nav2GoalMarkers
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /fusionlynx/nav2_goal_markers
+      Value: true
+    - Angle Tolerance: 0.25
       Class: rviz_default_plugins/Odometry
       Covariance:
         Value: false
       Enabled: true
-      Keep: 200
-      Name: FusedOdomTrail
-      Position Tolerance: 0.05
+      Keep: 2000
+      Name: FusedOdomArrows
+      Position Tolerance: 0.45
       Shape:
-        Alpha: 0.9
-        Axes Length: 0.35
-        Axes Radius: 0.04
-        Color: 255; 170; 0
-        Head Length: 0.12
-        Head Radius: 0.06
-        Shaft Length: 0.18
-        Shaft Radius: 0.025
+        Alpha: 0.92
+        Axes Length: 0.40
+        Axes Radius: 0.045
+        Color: 40; 245; 135
+        Head Length: 0.16
+        Head Radius: 0.08
+        Shaft Length: 0.28
+        Shaft Radius: 0.035
         Value: Arrow
       Topic:
         Depth: 10
@@ -159,7 +228,7 @@ Visualization Manager:
       Value: true
   Enabled: true
   Global Options:
-    Background Color: 20; 24; 32
+    Background Color: 15; 19; 27
     Fixed Frame: map
     Frame Rate: 30
   Name: root
@@ -177,22 +246,20 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 15.5
+      Distance: 21.5
       Focal Point:
         X: 0.0
         Y: 0.0
         Z: 0.2
       Name: Current View
-      Pitch: 0.85
+      Pitch: 0.90
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
       Yaw: 0.78
 Window Geometry:
-  Displays:
-    collapsed: false
-  Height: 920
+  Height: 1500
   Hide Left Dock: true
   Hide Right Dock: true
-  Width: 1275
+  Width: 1280
   X: 1280
-  Y: 50
+  Y: 40
