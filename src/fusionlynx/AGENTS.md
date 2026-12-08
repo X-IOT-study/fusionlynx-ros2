@@ -13,6 +13,8 @@ remain in the repository root `AGENTS.md`.
 - `fusionlynx_mapping` owns RTAB-Map integration, ICP loop closure, map
   localization controls, and mapping launch/configuration.
 - `fusionlynx_bringup` owns integrated PC-side composition.
+- `fusionlynx_gazebo` owns standalone Gazebo Classic 11 simulation, 4D UniLidar
+  L2 synthesis, Blender-exported worlds, and Nav2 simulation evaluation.
 
 Do not duplicate an owning package's parameters, transforms, protocol logic,
 or dynamic TF publisher in another package.
