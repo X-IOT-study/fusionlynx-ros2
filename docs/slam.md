@@ -49,4 +49,7 @@ SQLite file; it does not select mapping versus localization. The database must
 contain scans matching the current LiDAR input contract. PCD and TUM/CSV trajectories are analysis outputs and cannot
 replace the RTAB-Map graph database.
 
-Keep RTAB-Map integration inside `fusionlynx_mapping`.
+Keep RTAB-Map integration inside `fusionlynx_mapping`. In Gazebo simulation,
+`fusionlynx_gazebo/scripts/persistent_map_viz_node.py` is strictly an RViz2
+visualization overlay (no TF, no `/map`, excluded from SLAM metrics) and is not
+an authoritative map source.

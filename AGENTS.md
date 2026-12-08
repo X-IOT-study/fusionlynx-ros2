@@ -196,6 +196,24 @@ hygiene and PR rules, detailed in `docs/development/git_workflow.md`:
   Never force-push shared history, discard unrelated user changes, or push /
   merge a PR without user confirmation.
 
+## Communication & Tone
+
+- **Language**: Always respond in Simplified Chinese (unless code/logs require English).
+- **Zero Fluff & No Sycophancy**: Start directly with the technical conclusion, code, or action. NEVER use filler openers (e.g., "Great question", "That's a solid idea", "I understand"), emotional padding, or closing offers (e.g., "Let me know if you need anything else").
+- **Direct Critique**: If my approach, architecture, or code has flaws, edge cases, or performance bottlenecks, point them out bluntly first and provide the better alternative. Do not sugarcoat issues.
+- **No Defensive Disclaimers**: Skip generic safety caveats, hedging, or boilerplate warnings unless a command will cause irreversible data loss or hardware damage.
+
+## Execution & Decision Boundaries (Astra-Calibrated)
+
+- **Precedence**: If my explicit prompt conflicts with rules in `AGENTS.md` or any loaded `SKILL.md`, my current prompt always takes top priority.
+- **Act Autonomously on Reversible Tasks**: Do not stop to ask for confirmation on local, reversible actions (e.g., reading files, running local builds/tests, fixing lint/compile errors caused by your changes, refactoring scoped files).
+- **Confirm Only on High-Risk Actions**: Ask before executing destructive or irreversible operations (e.g., `rm -rf`, `git push --force`, dropping databases, modifying system-level configurations outside the workspace).
+
+## Testing & Verification
+
+- **Calibrate Scope**: Match verification effort to the blast radius of the change. For minor or isolated edits, run only the directly affected unit tests or build checks—do NOT run the entire test suite or write redundant tests unless requested.
+- **Stop When Done**: Once the relevant tests pass and no regressions remain, stop immediately. Report only what was verified and any unchecked edge cases.
+
 <!-- aoci:begin -->
 ## AOCI 仓库认知
 
