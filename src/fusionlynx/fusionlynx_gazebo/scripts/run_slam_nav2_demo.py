@@ -122,10 +122,6 @@ class SlamNav2Evaluator(Node):
         fyaw = yaw_from_quat(msg.pose.pose.orientation)
         t = self._rel_t(msg.header.stamp)
         self.fused_traj.append((t, fx, fy, fyaw))
-        if self.gt is not None and self.gt_origin is not None:
-            gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-            gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-            self.fused_errs.append((t, math.hypot(fx - gx, fy - gy)))
 
     def _wheel_cb(self, msg):
         self.wheel = msg
@@ -134,10 +130,6 @@ class SlamNav2Evaluator(Node):
         wyaw = yaw_from_quat(msg.pose.pose.orientation)
         t = self._rel_t(msg.header.stamp)
         self.wheel_traj.append((t, wx, wy, wyaw))
-        if self.gt is not None and self.gt_origin is not None:
-            gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-            gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-            self.wheel_errs.append((t, math.hypot(wx - gx, wy - gy)))
 
     def _lio_cb(self, msg):
         self.lio = msg
@@ -150,10 +142,6 @@ class SlamNav2Evaluator(Node):
         byaw = yaw_from_quat(msg.pose.pose.orientation)
         t = self._rel_t(msg.header.stamp)
         self.lio_traj.append((t, bx, by, byaw))
-        if self.gt is not None and self.gt_origin is not None:
-            gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-            gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-            self.lio_errs.append((t, math.hypot(bx - gx, by - gy)))
 
     def _grid_cb(self, msg):
         self.grid_msgs += 1
@@ -370,15 +358,31 @@ class SlamNav2Evaluator(Node):
         diffs = np.diff(gt_arr[:, 1:3], axis=0)
         path_len = float(np.sum(np.hypot(diffs[:, 0], diffs[:, 1]))) if len(diffs) else 0.0
 
-        def err_stats(errs):
-            if not errs:
-                return 0.0, 0.0, 0.0
-            v = np.asarray([e[1] for e in errs], dtype=float)
-            return float(np.sqrt(np.mean(v ** 2))), float(np.mean(v)), float(np.max(v))
+        # Compute exact header.stamp-synchronized translational ATE against ground truth
+        # (eliminates false velocity*reorder_window lag error from async callback arrival times).
+        def synced_ate(est_arr, gt_ref):
+            if len(est_arr) < 2 or len(gt_ref) < 2:
+                return np.zeros((0, 2)), (0.0, 0.0, 0.0)
+            # Sort GT by timestamp and restrict to overlapping time interval (no extrapolation)
+            gt_order = np.argsort(gt_ref[:, 0])
+            gt_s = gt_ref[gt_order]
+            t_min, t_max = gt_s[0, 0], gt_s[-1, 0]
+            mask = (est_arr[:, 0] >= t_min) & (est_arr[:, 0] <= t_max)
+            e = est_arr[mask]
+            if len(e) == 0:
+                return np.zeros((0, 2)), (0.0, 0.0, 0.0)
+            gx = np.interp(e[:, 0], gt_s[:, 0], gt_s[:, 1])
+            gy = np.interp(e[:, 0], gt_s[:, 0], gt_s[:, 2])
+            d = np.hypot(e[:, 1] - gx, e[:, 2] - gy)
+            series = np.column_stack((e[:, 0], d))
+            return series, (float(np.sqrt(np.mean(d ** 2))), float(np.mean(d)), float(np.max(d)))
 
-        f_rmse, f_mean, f_max = err_stats(self.fused_errs)
-        w_rmse, w_mean, w_max = err_stats(self.wheel_errs)
-        l_rmse, l_mean, l_max = err_stats(self.lio_errs)
+        fused_err_arr, (f_rmse, f_mean, f_max) = synced_ate(fused_arr, gt_arr)
+        wheel_err_arr, (w_rmse, w_mean, w_max) = synced_ate(wheel_arr, gt_arr)
+        lio_err_arr, (l_rmse, l_mean, l_max) = synced_ate(lio_arr, gt_arr)
+        self.fused_errs = fused_err_arr.tolist()
+        self.wheel_errs = wheel_err_arr.tolist()
+        self.lio_errs = lio_err_arr.tolist()
 
         # Compute 1s RPE on fused /odom vs GT
         rpe_vals = []
