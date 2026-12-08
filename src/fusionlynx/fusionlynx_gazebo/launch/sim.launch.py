@@ -15,7 +15,6 @@ from launch.actions import (
     SetEnvironmentVariable,
     TimerAction,
 )
-from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -39,6 +38,7 @@ def _launch_setup(context, *args, **kwargs):
     del args, kwargs
     sim_share = get_package_share_directory("fusionlynx_gazebo")
     desc_share = get_package_share_directory("fusionlynx_description")
+    fusion_share = get_package_share_directory("state_fusion_backend")
     gazebo_ros_share = get_package_share_directory("gazebo_ros")
 
     world_file = LaunchConfiguration("world").perform(context)
@@ -53,8 +53,11 @@ def _launch_setup(context, *args, **kwargs):
     spawn_yaw = LaunchConfiguration("yaw").perform(context)
     params_file = LaunchConfiguration("robot_params_file").perform(context)
     fusion_profile = LaunchConfiguration("fusion_profile").perform(context)
-    mapping_db = LaunchConfiguration("mapping_database_path").perform(context)
+    default_db = datetime.now().strftime("/tmp/fusionlynx_sim_%Y%m%d_%H%M%S.db")
+    mapping_db = LaunchConfiguration("mapping_database_path").perform(context).strip() or default_db
     delete_db_on_start = _as_bool(LaunchConfiguration("delete_db_on_start").perform(context))
+    wheel_odom_noise = _as_bool(LaunchConfiguration("wheel_odom_noise").perform(context))
+    wheel_odom_seed = int(LaunchConfiguration("wheel_odom_seed").perform(context))
 
     cfg = _load_robot_config(params_file)
     xacro_file = os.path.join(sim_share, "urdf", "fusionlynx_gazebo.urdf.xacro")
@@ -163,12 +166,28 @@ def _launch_setup(context, *args, **kwargs):
             name="lidar_link_to_unilidar_lidar_tf",
             output="screen",
             arguments=[
-                "0", "0", "0",
-                "0", "0", "0", "1",
-                "lidar_link",
-                "unilidar_lidar",
+                "--x", "0", "--y", "0", "--z", "0",
+                "--qx", "0", "--qy", "0", "--qz", "0", "--qw", "1",
+                "--frame-id", "lidar_link",
+                "--child-frame-id", "unilidar_lidar",
             ],
             parameters=[{"use_sim_time": True}],
+        )
+    )
+
+    actions.append(
+        Node(
+            package="fusionlynx_gazebo",
+            executable="wheel_odom_sim_node.py",
+            name="wheel_odom_sim_node",
+            output="screen",
+            parameters=[
+                {"use_sim_time": True},
+                {"input_topic": "/sim/planar_odom_raw"},
+                {"output_topic": "/motioncore/wheel_odom"},
+                {"enable_noise": wheel_odom_noise},
+                {"seed": wheel_odom_seed},
+            ],
         )
     )
 
@@ -182,7 +201,6 @@ def _launch_setup(context, *args, **kwargs):
                 {"use_sim_time": True},
                 {"input_topic": "/unilidar/cloud_raw"},
                 {"output_topic": "/unilidar/cloud"},
-                {"scan_rate": 10.0},
                 {"num_rings": 36},
                 {"min_elev_deg": -6.0},
                 {"max_elev_deg": 90.0},
@@ -239,6 +257,18 @@ def _launch_setup(context, *args, **kwargs):
         fusion_overrides = {"use_sim_time": True}
         if fusion_profile:
             fusion_overrides["fusion_profile"] = fusion_profile
+        if wheel_odom_noise:
+            # Physically calibrated weights when mecanum wheel slip is enabled:
+            # 10 Hz FAST-LIO dominates local odometry while 50 Hz wheel odom provides smooth propagation.
+            fusion_overrides.update(
+                {
+                    "wheel_x_sigma": 0.12,
+                    "wheel_y_sigma": 0.15,
+                    "wheel_yaw_sigma": 0.15,
+                    "lio_position_sigma": 0.02,
+                    "lio_rotation_sigma": 0.015,
+                }
+            )
         actions.append(
             TimerAction(
                 period=4.5,
@@ -249,7 +279,7 @@ def _launch_setup(context, *args, **kwargs):
                         name="state_fusion_backend_node",
                         output="screen",
                         parameters=[
-                            os.path.join(sim_share, "config", "state_fusion_sim.yaml"),
+                            os.path.join(fusion_share, "config", "state_fusion_backend.yaml"),
                             fusion_overrides,
                         ],
                     )
@@ -310,14 +340,17 @@ def _launch_setup(context, *args, **kwargs):
                                 "--RGBD/ProximityGlobalScanMap true "
                                 "--Icp/CorrespondenceRatio 0.1 "
                                 "--Grid/Sensor 0 "
-                                "--Grid/3D true "
+                                "--Grid/3D false "
+                                "--Grid/NormalsSegmentation false "
                                 "--Grid/RayTracing true "
                                 "--Grid/CellSize 0.05 "
                                 "--Grid/VoxelSize 0.05 "
-                                "--Grid/RangeMax 14.0 "
-                                "--Grid/MaxObstacleHeight 1.8 "
+                                "--Grid/RangeMin 0.35 "
+                                "--Grid/RangeMax 16.0 "
+                                "--Grid/MaxObstacleHeight 2.0 "
                                 "--Grid/MinGroundHeight -0.15 "
-                                "--Grid/MaxGroundHeight 0.12"
+                                "--Grid/MaxGroundHeight 0.15 "
+                                "--GridGlobal/MinSize 24.0"
                             ),
                         }.items(),
                     ),
@@ -338,6 +371,10 @@ def _launch_setup(context, *args, **kwargs):
         )
 
     if use_rviz:
+        rviz_args = ["-d", rviz_config]
+        qss_path = os.path.join(sim_share, "config", "rviz_dark_cyberpunk.qss")
+        if "cyberpunk" in os.path.basename(rviz_config).lower() and os.path.isfile(qss_path):
+            rviz_args.extend(["-stylesheet", qss_path])
         actions.append(
             TimerAction(
                 period=3.0,
@@ -347,9 +384,8 @@ def _launch_setup(context, *args, **kwargs):
                         executable="rviz2",
                         name="rviz2",
                         output="screen",
-                        arguments=["-d", rviz_config],
+                        arguments=rviz_args,
                         parameters=[{"use_sim_time": True}],
-                        condition=IfCondition(LaunchConfiguration("use_rviz")),
                     )
                 ],
             )
@@ -425,6 +461,16 @@ def generate_launch_description():
                 "delete_db_on_start",
                 default_value="true",
                 description="Delete RTAB-Map database on start (set false to reload an existing persistent map).",
+            ),
+            DeclareLaunchArgument(
+                "wheel_odom_noise",
+                default_value="true",
+                description="Enable simulated mecanum slip and Gaussian noise on /motioncore/wheel_odom.",
+            ),
+            DeclareLaunchArgument(
+                "wheel_odom_seed",
+                default_value="42",
+                description="RNG seed for wheel_odom_sim_node.",
             ),
             OpaqueFunction(function=_launch_setup),
         ]

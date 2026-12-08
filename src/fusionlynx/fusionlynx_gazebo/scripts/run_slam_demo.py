@@ -2,38 +2,43 @@
 """Closed-loop holonomic SLAM demo & quantitative evaluation script for fusionlynx_gazebo.
 
 Drives FusionLynx around a collision-free closed loop in fusionlynx_arena.world,
-prints real-time Ground Truth vs Fused /odom vs Wheel Odom telemetry, verifies
-FAST-LIO and RTAB-Map outputs, and writes a JSON metrics report.
+computes header.stamp-synchronized 2D ATE and SE(2) 1s RPE via eval_core, and
+writes a JSON metrics report.
 """
 
 import json
 import math
-import os
 import sys
 import time
+from pathlib import Path
+from typing import List, Optional, Tuple
 
+import numpy as np
 import rclpy
+import tf2_ros
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+from rclpy.parameter import Parameter
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.utilities import remove_ros_args
 from sensor_msgs.msg import PointCloud2
-import tf2_ros
 
-
-def yaw_from_quat(q):
-    siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
-    cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
-    return math.atan2(siny_cosp, cosy_cosp)
-
-
-def wrap_angle(a):
-    return math.atan2(math.sin(a), math.cos(a))
+from fusionlynx_gazebo.eval_core import (
+    _round_opt,
+    compute_se2_rpe,
+    compute_synced_ate,
+    se2_relative_to_origin,
+    yaw_from_quat,
+)
 
 
 class SlamDemoRunner(Node):
-    def __init__(self, metrics_out: str):
-        super().__init__("fusionlynx_slam_demo_runner")
+    def __init__(self, metrics_out: Path, use_sim_time: bool = True):
+        super().__init__(
+            "fusionlynx_slam_demo_runner",
+            parameter_overrides=[Parameter("use_sim_time", Parameter.Type.BOOL, use_sim_time)],
+        )
         self.metrics_out = metrics_out
 
         self.gt = None
@@ -45,66 +50,68 @@ class SlamDemoRunner(Node):
         self.lio_msgs = 0
         self.fused_msgs = 0
 
-        self.gt_origin = None
-        self.fused_errors = []
-        self.wheel_errors = []
-        self.path_length = 0.0
-        self.prev_gt_xy = None
+        self.gt_origin: Optional[Tuple[float, float, float]] = None
+        self.gt_traj: List[Tuple[float, float, float, float]] = []
+        self.fused_traj: List[Tuple[float, float, float, float]] = []
+        self.wheel_traj: List[Tuple[float, float, float, float]] = []
 
         self.create_subscription(Odometry, "/sim/ground_truth/odom", self._gt_cb, 20)
         self.create_subscription(Odometry, "/odom", self._fused_cb, 20)
         self.create_subscription(Odometry, "/motioncore/wheel_odom", self._wheel_cb, 20)
         self.create_subscription(Odometry, "/fast_lio/odom", self._lio_cb, 20)
 
-        best_effort = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.create_subscription(PointCloud2, "/rtabmap/cloud_map", self._map_cb, best_effort)
-        self.create_subscription(PointCloud2, "/cloud_map", self._map_cb, best_effort)
+        map_qos = QoSProfile(
+            depth=1,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self.create_subscription(PointCloud2, "/rtabmap/cloud_map", self._map_cb, map_qos)
 
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
-    def _gt_cb(self, msg):
-        self.gt = msg
-        x = msg.pose.pose.position.x
-        y = msg.pose.pose.position.y
-        if self.gt_origin is None:
-            self.gt_origin = (x, y, yaw_from_quat(msg.pose.pose.orientation))
-            self.prev_gt_xy = (x, y)
-        else:
-            dx = x - self.prev_gt_xy[0]
-            dy = y - self.prev_gt_xy[1]
-            step = math.hypot(dx, dy)
-            if step > 1e-4:
-                self.path_length += step
-                self.prev_gt_xy = (x, y)
+    @staticmethod
+    def _stamp_sec(stamp) -> Optional[float]:
+        t = stamp.sec + stamp.nanosec * 1e-9
+        return t if t > 0.0 else None
 
-    def _fused_cb(self, msg):
+    def _gt_cb(self, msg: Odometry):
+        self.gt = msg
+        t = self._stamp_sec(msg.header.stamp)
+        if t is None:
+            return
+        x, y = msg.pose.pose.position.x, msg.pose.pose.position.y
+        yaw = yaw_from_quat(msg.pose.pose.orientation)
+        if self.gt_origin is None:
+            self.gt_origin = (x, y, yaw)
+        gx, gy, gyaw = se2_relative_to_origin(x, y, yaw, self.gt_origin)
+        self.gt_traj.append((t, gx, gy, gyaw))
+
+    def _fused_cb(self, msg: Odometry):
         self.fused = msg
         self.fused_msgs += 1
-        if self.gt is not None and self.gt_origin is not None:
-            gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-            gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-            fx = msg.pose.pose.position.x
-            fy = msg.pose.pose.position.y
-            self.fused_errors.append(math.hypot(fx - gx, fy - gy))
+        t = self._stamp_sec(msg.header.stamp)
+        if t is not None:
+            self.fused_traj.append(
+                (t, msg.pose.pose.position.x, msg.pose.pose.position.y, yaw_from_quat(msg.pose.pose.orientation))
+            )
 
-    def _wheel_cb(self, msg):
+    def _wheel_cb(self, msg: Odometry):
         self.wheel = msg
-        if self.gt is not None and self.gt_origin is not None:
-            gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-            gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-            wx = msg.pose.pose.position.x
-            wy = msg.pose.pose.position.y
-            self.wheel_errors.append(math.hypot(wx - gx, wy - gy))
+        t = self._stamp_sec(msg.header.stamp)
+        if t is not None:
+            self.wheel_traj.append(
+                (t, msg.pose.pose.position.x, msg.pose.pose.position.y, yaw_from_quat(msg.pose.pose.orientation))
+            )
 
-    def _lio_cb(self, msg):
+    def _lio_cb(self, msg: Odometry):
         self.lio = msg
         self.lio_msgs += 1
 
-    def _map_cb(self, msg):
+    def _map_cb(self, msg: PointCloud2):
         self.rtabmap_msgs += 1
-        self.rtabmap_points = max(self.rtabmap_points, msg.width * msg.height)
+        self.rtabmap_points = int(msg.width * msg.height)
 
     def has_tf(self, parent: str, child: str) -> bool:
         try:
@@ -114,79 +121,90 @@ class SlamDemoRunner(Node):
             return False
 
     def wait_ready(self, timeout: float = 25.0) -> bool:
-        print("Waiting for Gazebo GT, FAST-LIO (/fast_lio/odom), and Fused (/odom)...")
+        print("Waiting for Gazebo GT, Wheel Odom, FAST-LIO (/fast_lio/odom), and Fused (/odom)...")
         end = time.monotonic() + timeout
         while time.monotonic() < end:
             rclpy.spin_once(self, timeout_sec=0.05)
             if self.gt and self.fused and self.lio and self.wheel:
                 return True
+        print(
+            f"Timeout state: gt={self.gt is not None}, wheel={self.wheel is not None}, "
+            f"fused={self.fused is not None}, lio={self.lio is not None}"
+        )
         return False
 
     def drive_segment(self, label: str, vx: float, vy: float, wz: float, duration: float):
         print(f"\n>>> [{label}] cmd_vel=(vx={vx:+.2f}, vy={vy:+.2f}, wz={wz:+.2f}) for {duration:.1f}s")
         msg = Twist()
-        msg.linear.x = vx
-        msg.linear.y = vy
-        msg.angular.z = wz
+        msg.linear.x, msg.linear.y, msg.angular.z = vx, vy, wz
 
         t0 = time.monotonic()
         last_print = t0 - 1.0
+        next_pub = 0.0
         while time.monotonic() - t0 < duration:
-            self.cmd_pub.publish(msg)
-            rclpy.spin_once(self, timeout_sec=0.05)
             now = time.monotonic()
-            if now - last_print >= 1.0 and self.gt and self.fused:
+            if now >= next_pub:
+                self.cmd_pub.publish(msg)
+                next_pub = now + 0.05
+            rclpy.spin_once(self, timeout_sec=0.02)
+            if now - last_print >= 1.0 and self.gt and self.fused and self.gt_origin is not None:
                 last_print = now
-                gx = self.gt.pose.pose.position.x - self.gt_origin[0]
-                gy = self.gt.pose.pose.position.y - self.gt_origin[1]
-                gyaw = yaw_from_quat(self.gt.pose.pose.orientation)
-                fx = self.fused.pose.pose.position.x
-                fy = self.fused.pose.pose.position.y
+                gx, gy, gyaw = se2_relative_to_origin(
+                    self.gt.pose.pose.position.x,
+                    self.gt.pose.pose.position.y,
+                    yaw_from_quat(self.gt.pose.pose.orientation),
+                    self.gt_origin,
+                )
+                fx, fy = self.fused.pose.pose.position.x, self.fused.pose.pose.position.y
                 fyaw = yaw_from_quat(self.fused.pose.pose.orientation)
-                err = math.hypot(fx - gx, fy - gy)
-                map_tf = "OK" if self.has_tf("map", "odom") else "WAIT"
-                odom_tf = "OK" if self.has_tf("odom", "base_link") else "WAIT"
                 print(
                     f"  t={now - t0:4.1f}s | GT=({gx:+5.2f},{gy:+5.2f},{math.degrees(gyaw):+6.1f}deg) "
                     f"| Fused=({fx:+5.2f},{fy:+5.2f},{math.degrees(fyaw):+6.1f}deg) "
-                    f"| ATE={err*100:5.2f}cm | TF[map:{map_tf},odom:{odom_tf}] "
+                    f"| AsyncDiff={math.hypot(fx - gx, fy - gy) * 100:5.2f}cm "
                     f"| MapPts={self.rtabmap_points}"
                 )
 
     def stop_robot(self, settle: float = 1.0):
         stop = Twist()
         end = time.monotonic() + settle
+        next_pub = 0.0
         while time.monotonic() < end:
-            self.cmd_pub.publish(stop)
-            rclpy.spin_once(self, timeout_sec=0.05)
+            now = time.monotonic()
+            if now >= next_pub:
+                self.cmd_pub.publish(stop)
+                next_pub = now + 0.05
+            rclpy.spin_once(self, timeout_sec=0.02)
 
     def summarize(self):
-        def rmse(vals):
-            return math.sqrt(sum(v * v for v in vals) / len(vals)) if vals else 0.0
+        gt_arr = np.asarray(self.gt_traj, dtype=np.float64) if self.gt_traj else np.zeros((0, 4))
+        fused_arr = np.asarray(self.fused_traj, dtype=np.float64) if self.fused_traj else np.zeros((0, 4))
+        wheel_arr = np.asarray(self.wheel_traj, dtype=np.float64) if self.wheel_traj else np.zeros((0, 4))
+
+        diffs = np.diff(gt_arr[:, 1:3], axis=0) if len(gt_arr) >= 2 else np.zeros((0, 2))
+        path_len = float(np.sum(np.hypot(diffs[:, 0], diffs[:, 1]))) if len(diffs) else 0.0
+
+        _, (f_rmse, f_mean, f_max) = compute_synced_ate(fused_arr, gt_arr)
+        _, (w_rmse, _wm, _wx) = compute_synced_ate(wheel_arr, gt_arr)
+        rpe_rmse = compute_se2_rpe(fused_arr, gt_arr, delta_t=1.0)
 
         summary = {
-            "path_length_m": round(self.path_length, 3),
+            "path_length_m": round(path_len, 3),
             "fused_odom_msgs": self.fused_msgs,
             "fast_lio_odom_msgs": self.lio_msgs,
             "rtabmap_cloud_msgs": self.rtabmap_msgs,
-            "rtabmap_map_points": self.rtabmap_points,
+            "rtabmap_3d_points": self.rtabmap_points,
             "tf_map_to_odom": self.has_tf("map", "odom"),
             "tf_odom_to_base_link": self.has_tf("odom", "base_link"),
-            "fused_ate_rmse_m": round(rmse(self.fused_errors), 4),
-            "fused_ate_max_m": round(max(self.fused_errors), 4) if self.fused_errors else 0.0,
-            "wheel_ate_rmse_m": round(rmse(self.wheel_errors), 4),
-            "final_gt_xy": [
-                round(self.gt.pose.pose.position.x - self.gt_origin[0], 3),
-                round(self.gt.pose.pose.position.y - self.gt_origin[1], 3),
-            ] if self.gt and self.gt_origin else None,
-            "final_fused_xy": [
-                round(self.fused.pose.pose.position.x, 3),
-                round(self.fused.pose.pose.position.y, 3),
-            ] if self.fused else None,
+            "fused_ate_rmse_m": _round_opt(f_rmse),
+            "fused_ate_mean_m": _round_opt(f_mean),
+            "fused_ate_max_m": _round_opt(f_max),
+            "fused_rpe_rmse_m": _round_opt(rpe_rmse),
+            "wheel_ate_rmse_m": _round_opt(w_rmse),
+            "ate_alignment": "header_stamp_interpolated",
+            "rpe_method": "se2_body_1s_overlap",
         }
-        os.makedirs(os.path.dirname(self.metrics_out), exist_ok=True)
-        with open(self.metrics_out, "w", encoding="utf-8") as f:
-            json.dump(summary, f, indent=2)
+        self.metrics_out.parent.mkdir(parents=True, exist_ok=True)
+        self.metrics_out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
         print("\n" + "=" * 72)
         print("FUSIONLYNX GAZEBO FUSED-SLAM EXPERIMENT SUMMARY")
@@ -198,18 +216,16 @@ class SlamDemoRunner(Node):
 
 
 def main():
-    metrics_out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/fusionlynx_slam_metrics.json"
-    rclpy.init()
-    node = SlamDemoRunner(metrics_out)
+    clean_argv = remove_ros_args(sys.argv)[1:]
+    metrics_out = Path(clean_argv[0]) if clean_argv else Path("/tmp/fusionlynx_slam_metrics.json")
+    rclpy.init(args=sys.argv)
+    node = SlamDemoRunner(metrics_out, use_sim_time=True)
     try:
         if not node.wait_ready(timeout=25.0):
             print("ERROR: Timed out waiting for simulation/SLAM topics.")
             return 1
 
-        print("All SLAM & fusion topics active! Starting closed-loop holonomic trajectory...")
         node.stop_robot(1.0)
-
-        # Collision-free closed loop in fusionlynx_arena.world (~11.6 m total)
         node.drive_segment("1/6 Forward +X (2.4 m)", vx=0.60, vy=0.00, wz=0.00, duration=4.0)
         node.drive_segment("2/6 Holonomic Strafe -Y (1.8 m)", vx=0.00, vy=-0.45, wz=0.00, duration=4.0)
         node.drive_segment("3/6 Rotate +90 deg", vx=0.00, vy=0.00, wz=0.5236, duration=3.0)
@@ -222,7 +238,8 @@ def main():
         return 0
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

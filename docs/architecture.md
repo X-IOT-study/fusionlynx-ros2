@@ -29,13 +29,20 @@ MotionCore firmware
 - `fusionlynx_description` owns robot geometry and sensor extrinsics.
 - `fusionlynx_mapping` owns RTAB-Map integration and ICP loop-closure wiring.
 - `fusionlynx_bringup` composes the integrated PC-side system.
-- `fusionlynx_gazebo` owns standalone Gazebo Classic 11 simulation worlds, 4D
-  UniLidar L2 point-cloud synthesis, Nav2 simulation configuration, and
-  closed-loop simulation evaluation scripts.
+- `fusionlynx_gazebo` owns standalone Gazebo Classic 11 simulation worlds,
+  UniLidar L2 schema adaptation, simulated wheel-odometry perturbation, Nav2
+  simulation configuration, and closed-loop simulation evaluation scripts.
 
 Do not introduce a second handwritten mapper, production localization path,
 MotionCore wire-protocol implementation, or `/odom` publisher without an
 explicit architecture decision.
+
+**Recorded visualization-only exception (`fusionlynx_gazebo`):**
+`persistent_map_viz_node.py` is permitted strictly as a Gazebo RViz2
+visualization overlay (`/fusionlynx/persistent_map_cloud`,
+`/fusionlynx/fused_path`, `/fusionlynx/gt_path`). It publishes no TF and no
+`/map`, is excluded from quantitative SLAM evaluation metrics, and does not
+replace RTAB-Map as the sole authoritative mapper.
 
 ## Topic contracts
 
