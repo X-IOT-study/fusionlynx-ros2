@@ -1,6 +1,6 @@
 # FusionLynx Git 管理规范
 
-更新时间：2026-08-26
+更新时间：2026-12-08
 
 ## 1. 根仓库职责
 
@@ -80,10 +80,12 @@ data/*.pcd data/*.ply
 feature/<area>-<short-name>
 fix/<area>-<short-name>
 refactor/<area>-<short-name>
+docs/<area>-<short-name>
+chore/<area>-<short-name>
 experiment/<yyyymmdd>-<short-name>
 ```
 
-提交采用简短的 Conventional Commits 风格：
+提交与 PR 标题均采用简短的 Conventional Commits 风格（确保 Squash Merge 后 `main` 历史可机读且语义清晰）：
 
 ```text
 feat(state_fusion_backend): add factor provider
@@ -191,3 +193,49 @@ https://github.com/X-IOT-study/fusionlynx-ros2.git
 当前四个外部子模块以及一方 `src/motioncore` 工作副本均有本地修改。
 不得在未保存这些修改前执行 `git submodule update --init --recursive`
 或切换其提交。
+
+## 8. Agent 仓库提交与 PR 管理准则
+
+为避免 AI 编码 Agent 在迭代过程中向仓库写入临时垃圾文件、无序试错提交或失控的超大 Diff，本仓库统一执行以下规范（结合社区 `AGENTS.md` 规范、Conventional Commits 与开源项目 Anti-Slop PR 实践）：
+
+### 8.1 零垃圾入库原则（Repository Hygiene）
+
+1. **禁止入库的内容**：
+   - 构建产物与缓存：`build/`、`install/`、`log/`、`__pycache__/`、`*.o`、`*.so`、`*.pyc`。
+   - 临时与调试文件：`tmp/`、`tmp_*`、`debug_*`、`*.log`、`*.swp`、`*.backup.*`、本地截图或录屏原始视频。
+   - IDE 与 Agent 运行状态：`.vscode/`、`.idea/`、`.marscode/`、`.claude/`、`.codex/`、`.agents/`、`.deja/`、`.devflow/`、`.codebuddy/`、`review_out/`。
+   - 原始实验与大体积数据：rosbag（`*.bag`/`*.mcap`）、数据库（`*.db`/`*.db3`/`*.sqlite*`）、点云（`*.pcd`/`*.ply`）、超过 `10 MB` 的二进制资产（应放外部存储或 Research Vault，仅在仓库保存清单或轻量配置）。
+   - 隐私与安全边界：论文正文目录（`paper_rewriting*`，本仓库为 public，论文归属私有仓库 `X-IOT-study/fusionlynx-thesis`）、密钥/Token/本地凭据、硬编码本机绝对路径（如 `/home/<user>/...`）。
+2. **工作区收尾清理**：Agent 在执行测试、仿真或脚本时若在仓库内生成了未跟踪临时文件，任务结束或提交前必须自行清理，确保 `git status --short` 仅包含预期变更。
+3. **先查后写**：新增脚本、配置或工具前先检索现有实现，避免复制粘贴或引入重复脚手架。
+
+### 8.2 分支隔离与强制 PR 流程
+
+1. **禁止直推 `main`**：所有变更（含文档与规则更新）必须在独立分支开发，经 Pull Request 合入 `main`：
+   ```bash
+   git switch -c <type>/<area>-<short-name>
+   # 审查、白名单暂存并提交
+   git push -u origin <type>/<area>-<short-name>
+   gh pr create --base main
+   ```
+2. **禁止绕过本地护栏**：仓库通过 `core.hooksPath=.githooks` 启用了 `pre-commit`、`commit-msg` 和 `pre-push` 钩子。除非用户明确指示，严禁使用 `--no-verify` 或 `ALLOW_MAIN_PUSH=1` 绕过检查。
+3. **单一目标 PR（One PR = One Goal）**：每个 PR 只解决一个聚焦的功能、修复或整理任务；禁止在功能/修复 PR 中夹带无关重构、全局格式化或顺手修改的无关文件。
+4. **PR 标题与描述标准**：
+   - PR 标题必须符合 Conventional Commits（`<type>(<scope>): <summary>`），与 Squash Merge 后的主干提交标题保持一致。
+   - PR 描述按 `.github/pull_request_template.md` 填写：**改动内容与动机**、**影响范围**、**本地验证命令与结果**；不粘贴中间报错、试错过程或 AI 腔套话，不附加 `Co-authored-by: Claude/Codex` 等 AI 署名尾注。
+5. **人工确认门禁（Human-in-the-Loop）**：未经用户确认或明确要求，不得自动推送远程分支或合并 PR；如需提前展示可先创建 Draft PR（`gh pr create --draft`）。
+
+### 8.3 原子化提交与安全操作边界
+
+1. **原子提交**：一次提交只表达一个可独立审查的逻辑意图；提交正文解释“为什么改”而非复述 Diff。严禁将 `"wip"`、`"try again"`、`"fix typo"` 等试错链直接推入 PR，提交前应在本地分支整理或合入干净提交。
+2. **显式白名单暂存**：严禁 `git add .` / `git add -A`，必须先执行 `git status --short --branch` 与 `git diff --stat`，再按文件或目录白名单 `git add`。
+3. **禁止破坏性 Git 操作**：严禁未经用户明确授权执行 `git push --force`、`git reset --hard`、`git checkout -- .` 或清理用户未跟踪文件，防止丢失已有工作。
+
+### 8.4 提交前自检清单（Pre-Commit Gate）
+
+提交与开 PR 前，Agent 必须完成以下检查：
+
+1. 目标受影响包完成最小范围构建与聚焦测试（如 `colcon build --packages-up-to <pkg>` / `colcon test --packages-select <pkg>`，文档改动检查链接与格式）。
+2. 执行 `git diff --cached --stat` 与 `git diff --cached --check`，确认无尾随空白、冲突标记、残留调试输出、死代码注释或硬编码 `/home/...` 路径。
+3. 核对暂存文件清单，确认全部在本次任务范围内且无垃圾文件或未提交子模块脏指针。
+4. 本地 `.githooks` 全部通过后方可推送并创建 PR。
