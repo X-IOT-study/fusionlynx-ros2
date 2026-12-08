@@ -1,0 +1,220 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="fusionlynx_arena">
+    <!-- Physics: 1 ms step size matches 200 Hz IMU without missed sensor updates -->
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.45 0.45 0.45 1.0</ambient>
+      <background>0.75 0.80 0.85 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>-5.5 -6.5 5.2 0 0.62 0.85</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+    <!-- Directional sunlight -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.2 -0.85</direction>
+    </light>
+
+    <!-- Flat ground plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>40 40</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>40 40</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.60 1</ambient>
+            <diffuse>0.65 0.67 0.70 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Outer enclosure: 16 m x 12 m, height 2.5 m -->
+    <model name="arena_walls">
+      <static>true</static>
+      <link name="walls_link">
+        <!-- North wall (y = +6) -->
+        <collision name="wall_north_col">
+          <pose>0 6.0 1.25 0 0 0</pose>
+          <geometry><box><size>16.2 0.2 2.5</size></box></geometry>
+        </collision>
+        <visual name="wall_north_vis">
+          <pose>0 6.0 1.25 0 0 0</pose>
+          <geometry><box><size>16.2 0.2 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.82 0.82 0.78 1</diffuse></material>
+        </visual>
+
+        <!-- South wall (y = -6) -->
+        <collision name="wall_south_col">
+          <pose>0 -6.0 1.25 0 0 0</pose>
+          <geometry><box><size>16.2 0.2 2.5</size></box></geometry>
+        </collision>
+        <visual name="wall_south_vis">
+          <pose>0 -6.0 1.25 0 0 0</pose>
+          <geometry><box><size>16.2 0.2 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.82 0.82 0.78 1</diffuse></material>
+        </visual>
+
+        <!-- East wall (x = +8) -->
+        <collision name="wall_east_col">
+          <pose>8.0 0 1.25 0 0 0</pose>
+          <geometry><box><size>0.2 12.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="wall_east_vis">
+          <pose>8.0 0 1.25 0 0 0</pose>
+          <geometry><box><size>0.2 12.0 2.5</size></box></geometry>
+          <material><ambient>0.70 0.74 0.78 1</ambient><diffuse>0.78 0.82 0.86 1</diffuse></material>
+        </visual>
+
+        <!-- West wall (x = -8) -->
+        <collision name="wall_west_col">
+          <pose>-8.0 0 1.25 0 0 0</pose>
+          <geometry><box><size>0.2 12.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="wall_west_vis">
+          <pose>-8.0 0 1.25 0 0 0</pose>
+          <geometry><box><size>0.2 12.0 2.5</size></box></geometry>
+          <material><ambient>0.70 0.74 0.78 1</ambient><diffuse>0.78 0.82 0.86 1</diffuse></material>
+        </visual>
+
+        <!-- Internal partition walls creating a loop corridor for SLAM & loop closure -->
+        <collision name="partition_1_col">
+          <pose>2.5 2.0 1.0 0 0 0</pose>
+          <geometry><box><size>4.5 0.2 2.0</size></box></geometry>
+        </collision>
+        <visual name="partition_1_vis">
+          <pose>2.5 2.0 1.0 0 0 0</pose>
+          <geometry><box><size>4.5 0.2 2.0</size></box></geometry>
+          <material><ambient>0.55 0.62 0.55 1</ambient><diffuse>0.62 0.70 0.62 1</diffuse></material>
+        </visual>
+
+        <collision name="partition_2_col">
+          <pose>-3.0 -1.8 1.0 0 0 0</pose>
+          <geometry><box><size>0.2 4.2 2.0</size></box></geometry>
+        </collision>
+        <visual name="partition_2_vis">
+          <pose>-3.0 -1.8 1.0 0 0 0</pose>
+          <geometry><box><size>0.2 4.2 2.0</size></box></geometry>
+          <material><ambient>0.62 0.56 0.50 1</ambient><diffuse>0.72 0.65 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Asymmetric geometric landmarks for 3D LiDAR SLAM constraints -->
+    <model name="pillar_ne">
+      <static>true</static>
+      <pose>4.8 4.0 1.0 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><cylinder><radius>0.35</radius><length>2.0</length></cylinder></geometry></collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.35</radius><length>2.0</length></cylinder></geometry>
+          <material><ambient>0.75 0.35 0.25 1</ambient><diffuse>0.85 0.40 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_nw">
+      <static>true</static>
+      <pose>-4.5 3.2 0.9 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><cylinder><radius>0.40</radius><length>1.8</length></cylinder></geometry></collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.40</radius><length>1.8</length></cylinder></geometry>
+          <material><ambient>0.25 0.45 0.70 1</ambient><diffuse>0.30 0.55 0.80 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crate_se">
+      <static>true</static>
+      <pose>4.2 -3.2 0.55 0 0 0.35</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.4 0.9 1.1</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.4 0.9 1.1</size></box></geometry>
+          <material><ambient>0.70 0.55 0.30 1</ambient><diffuse>0.80 0.65 0.38 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crate_sw">
+      <static>true</static>
+      <pose>-5.6 -3.8 0.45 0 0 -0.25</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.1 1.1 0.9</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.1 1.1 0.9</size></box></geometry>
+          <material><ambient>0.45 0.55 0.45 1</ambient><diffuse>0.55 0.65 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="step_block_center_north">
+      <static>true</static>
+      <pose>-0.8 3.8 0.35 0 0 0.15</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.6 0.6 0.7</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.6 0.6 0.7</size></box></geometry>
+          <material><ambient>0.60 0.60 0.65 1</ambient><diffuse>0.70 0.70 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="slanted_barrier_east">
+      <static>true</static>
+      <pose>5.8 -0.4 0.75 0 0 0.785</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.8 0.25 1.5</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.8 0.25 1.5</size></box></geometry>
+          <material><ambient>0.68 0.42 0.28 1</ambient><diffuse>0.78 0.50 0.34 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -5,6 +5,7 @@
 *.o
 *.ko
 *.obj
+!src/fusionlynx/fusionlynx_gazebo/worlds/meshes/*.obj
 *.elf
 
 # Linker output
