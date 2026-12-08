@@ -211,7 +211,7 @@
             <max_angle>3.14159265</max_angle>
           </horizontal>
           <vertical>
-            <samples>18</samples>
+            <samples>36</samples>
             <resolution>1</resolution>
             <min_angle>-0.10472</min_angle>
             <max_angle>1.57080</max_angle>

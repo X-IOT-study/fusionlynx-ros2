@@ -89,9 +89,11 @@ class Unilidar4DSimNode(Node):
         ring_f = np.clip((elev - self.min_elev) / self.elev_span * (self.num_rings - 1), 0, self.num_rings - 1)
         rings = np.rint(ring_f).astype(np.uint16)
 
-        azim = np.arctan2(xyz[:, 1], xyz[:, 0])  # [-pi, pi]
-        azim_norm = (azim + math.pi) / (2.0 * math.pi)  # [0, 1]
-        times = (azim_norm * self.scan_period).astype(np.float32)
+        # Gazebo ray_sensor raycasts all beams instantaneously at msg.header.stamp
+        # (zero intra-scan motion distortion). Keeping time=0.0 preserves the exact
+        # 4D unilidar_ros::Point contract (lidar_type: 5) without injecting fake
+        # azimuth-based backward-deskewing warp or +scan_period timestamp shift in FAST-LIO.
+        times = np.zeros(n_valid, dtype=np.float32)
 
         out_arr = np.empty(n_valid, dtype=OUT_DTYPE)
         out_arr["x"] = xyz[:, 0]

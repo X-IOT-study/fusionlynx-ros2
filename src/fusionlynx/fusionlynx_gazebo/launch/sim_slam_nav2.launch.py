@@ -73,18 +73,20 @@ def generate_launch_description():
             parameters=[nav2_params, {"use_sim_time": True}],
             remappings=[("cmd_vel", "cmd_vel_nav"), ("cmd_vel_smoothed", "/cmd_vel")],
         ),
-        Node(
-            package="nav2_lifecycle_manager",
-            executable="lifecycle_manager",
-            name="lifecycle_manager_navigation",
-            output="screen",
-            parameters=[
-                {"use_sim_time": True},
-                {"autostart": True},
-                {"node_names": lifecycle_nodes},
-            ],
-        ),
     ]
+
+    lifecycle_manager_node = Node(
+        package="nav2_lifecycle_manager",
+        executable="lifecycle_manager",
+        name="lifecycle_manager_navigation",
+        output="screen",
+        parameters=[
+            {"use_sim_time": True},
+            {"autostart": True},
+            {"bond_timeout": 15.0},
+            {"node_names": lifecycle_nodes},
+        ],
+    )
 
     return LaunchDescription(
         [
@@ -105,6 +107,16 @@ def generate_launch_description():
                 default_value=default_nav2_params,
                 description="Nav2 parameters YAML tuned for FusionLynx.",
             ),
+            DeclareLaunchArgument(
+                "mapping_database_path",
+                default_value="",
+                description="Optional persistent RTAB-Map database path.",
+            ),
+            DeclareLaunchArgument(
+                "delete_db_on_start",
+                default_value="true",
+                description="Delete RTAB-Map database on start (set false to reload an existing persistent map).",
+            ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     PathJoinSubstitution(
@@ -119,8 +131,10 @@ def generate_launch_description():
                     "run_fast_lio": "true",
                     "run_state_fusion": "true",
                     "run_mapping": "true",
+                    "delete_db_on_start": LaunchConfiguration("delete_db_on_start"),
                 }.items(),
             ),
             TimerAction(period=9.0, actions=nav2_nodes),
+            TimerAction(period=12.0, actions=[lifecycle_manager_node]),
         ]
     )

@@ -54,6 +54,7 @@ def _launch_setup(context, *args, **kwargs):
     params_file = LaunchConfiguration("robot_params_file").perform(context)
     fusion_profile = LaunchConfiguration("fusion_profile").perform(context)
     mapping_db = LaunchConfiguration("mapping_database_path").perform(context)
+    delete_db_on_start = _as_bool(LaunchConfiguration("delete_db_on_start").perform(context))
 
     cfg = _load_robot_config(params_file)
     xacro_file = os.path.join(sim_share, "urdf", "fusionlynx_gazebo.urdf.xacro")
@@ -182,7 +183,7 @@ def _launch_setup(context, *args, **kwargs):
                 {"input_topic": "/unilidar/cloud_raw"},
                 {"output_topic": "/unilidar/cloud"},
                 {"scan_rate": 10.0},
-                {"num_rings": 18},
+                {"num_rings": 36},
                 {"min_elev_deg": -6.0},
                 {"max_elev_deg": 90.0},
             ],
@@ -257,6 +258,7 @@ def _launch_setup(context, *args, **kwargs):
         )
 
     if run_mapping:
+        rtabmap_delete_flag = "--delete_db_on_start " if delete_db_on_start else ""
         actions.append(
             TimerAction(
                 period=6.0,
@@ -295,8 +297,12 @@ def _launch_setup(context, *args, **kwargs):
                             "rtabmap_viz": "false",
                             "database_path": mapping_db,
                             "rtabmap_args": (
-                                "--delete_db_on_start "
+                                f"{rtabmap_delete_flag}"
                                 "--Reg/Strategy 1 "
+                                "--Reg/Force3DoF true "
+                                "--Rtabmap/DetectionRate 2.0 "
+                                "--RGBD/LinearUpdate 0.08 "
+                                "--RGBD/AngularUpdate 0.08 "
                                 "--RGBD/ProximityBySpace true "
                                 "--RGBD/ProximityByTime false "
                                 "--RGBD/NeighborLinkRefining true "
@@ -304,15 +310,29 @@ def _launch_setup(context, *args, **kwargs):
                                 "--RGBD/ProximityGlobalScanMap true "
                                 "--Icp/CorrespondenceRatio 0.1 "
                                 "--Grid/Sensor 0 "
-                                "--Grid/3D false "
+                                "--Grid/3D true "
+                                "--Grid/RayTracing true "
                                 "--Grid/CellSize 0.05 "
+                                "--Grid/VoxelSize 0.05 "
                                 "--Grid/RangeMax 14.0 "
                                 "--Grid/MaxObstacleHeight 1.8 "
                                 "--Grid/MinGroundHeight -0.15 "
                                 "--Grid/MaxGroundHeight 0.12"
                             ),
                         }.items(),
-                    )
+                    ),
+                    Node(
+                        package="fusionlynx_gazebo",
+                        executable="persistent_map_viz_node.py",
+                        name="persistent_map_viz_node",
+                        output="screen",
+                        parameters=[
+                            {"use_sim_time": True},
+                            {"scan_topic": "/fast_lio/cloud_registered_body"},
+                            {"map_frame": "map"},
+                            {"voxel_size": 0.04},
+                        ],
+                    ),
                 ],
             )
         )
@@ -400,6 +420,11 @@ def generate_launch_description():
                 "mapping_database_path",
                 default_value=default_db,
                 description="RTAB-Map database path when run_mapping:=true.",
+            ),
+            DeclareLaunchArgument(
+                "delete_db_on_start",
+                default_value="true",
+                description="Delete RTAB-Map database on start (set false to reload an existing persistent map).",
             ),
             OpaqueFunction(function=_launch_setup),
         ]
