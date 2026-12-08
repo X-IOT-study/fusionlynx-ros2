@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="warehouse_lab">
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.42 0.44 0.48 1.0</ambient>
+      <background>0.68 0.74 0.80 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>-9.5 -8.5 8.2 0 0.68 0.72</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+    <light name="sun_main" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 12 0 0 0</pose>
+      <diffuse>0.82 0.82 0.80 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.35 0.22 -0.90</direction>
+    </light>
+
+    <light name="fill_light" type="point">
+      <pose>0 0 3.2 0 0 0</pose>
+      <diffuse>0.55 0.58 0.62 1</diffuse>
+      <specular>0.15 0.15 0.15 1</specular>
+      <attenuation>
+        <range>28</range>
+        <constant>0.4</constant>
+        <linear>0.02</linear>
+        <quadratic>0.002</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+    </model>
+
+    <model name="warehouse_lab_env">
+      <static>true</static>
+      <link name="env_link">
+        <collision name="lidar_collision">
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_collision.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        </collision>
+        <visual name="vis_floor_concrete">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_floor_concrete.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.32 0.34 0.37 1</ambient>
+            <diffuse>0.46 0.48 0.52 1</diffuse>
+            <specular>0.18 0.20 0.22 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_wall_plaster">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_wall_plaster.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.52 0.54 0.56 1</ambient>
+            <diffuse>0.74 0.76 0.78 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_steel_dark">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_steel_dark.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.14 0.18 0.22 1</ambient>
+            <diffuse>0.24 0.30 0.36 1</diffuse>
+            <specular>0.65 0.70 0.76 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_safety_orange">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_safety_orange.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.46 0.20 0.04 1</ambient>
+            <diffuse>0.86 0.38 0.08 1</diffuse>
+            <specular>0.35 0.25 0.15 1</specular>
+            <emissive>0.06 0.02 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_wood_crate">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_wood_crate.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.34 0.25 0.14 1</ambient>
+            <diffuse>0.62 0.46 0.28 1</diffuse>
+            <specular>0.14 0.12 0.10 1</specular>
+            <emissive>0.0 0.0 0.0 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_teal_panel">
+          <cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_teal_panel.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.12 0.32 0.42 1</ambient>
+            <diffuse>0.18 0.50 0.62 1</diffuse>
+            <specular>0.55 0.65 0.72 1</specular>
+            <emissive>0.02 0.06 0.08 1</emissive>
+          </material>
+        </visual>
+        <visual name="vis_light_emissive">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://fusionlynx_gazebo/worlds/meshes/warehouse_lab_light_emissive.obj</uri><scale>1 1 1</scale></mesh></geometry>
+          <material>
+            <ambient>0.95 0.92 0.84 1</ambient>
+            <diffuse>1.0 0.96 0.88 1</diffuse>
+            <specular>0.4 0.4 0.4 1</specular>
+            <emissive>0.92 0.88 0.78 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

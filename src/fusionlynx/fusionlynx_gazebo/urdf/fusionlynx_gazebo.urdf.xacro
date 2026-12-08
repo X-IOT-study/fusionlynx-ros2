@@ -1,0 +1,321 @@
+<?xml version="1.0"?>
+<robot name="fusionlynx" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Reuse authoritative geometry, materials, and sensor extrinsics from fusionlynx_description -->
+  <xacro:include filename="$(find fusionlynx_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find fusionlynx_description)/urdf/base.xacro"/>
+  <xacro:include filename="$(find fusionlynx_description)/urdf/lidar.xacro"/>
+  <xacro:include filename="$(find fusionlynx_description)/urdf/camera.xacro"/>
+
+  <xacro:arg name="robot_name" default="fusionlynx"/>
+  <xacro:arg name="base_link" default="base_link"/>
+  <xacro:arg name="imu_link" default="imu_link"/>
+  <xacro:arg name="mag_link" default="mag_link"/>
+  <xacro:arg name="body_link" default="body"/>
+  <xacro:arg name="lidar_link" default="lidar_link"/>
+  <xacro:arg name="camera_link" default="camera_link"/>
+
+  <xacro:arg name="base_mesh" default="package://fusionlynx_description/meshes/mecanum/base_link.STL"/>
+  <xacro:arg name="front_left_wheel_mesh" default="package://fusionlynx_description/meshes/mecanum/front_left_wheel.STL"/>
+  <xacro:arg name="front_right_wheel_mesh" default="package://fusionlynx_description/meshes/mecanum/front_right_wheel.STL"/>
+  <xacro:arg name="back_left_wheel_mesh" default="package://fusionlynx_description/meshes/mecanum/back_left_wheel.STL"/>
+  <xacro:arg name="back_right_wheel_mesh" default="package://fusionlynx_description/meshes/mecanum/back_right_wheel.STL"/>
+  <xacro:arg name="lidar_mesh" default="package://fusionlynx_description/meshes/sensor/L2_Link.STL"/>
+  <xacro:arg name="camera_mesh" default="package://fusionlynx_description/meshes/sensor/Camera_Link.STL"/>
+
+  <xacro:arg name="base_length" default="0.280382"/>
+  <xacro:arg name="base_width" default="0.192242"/>
+  <xacro:arg name="base_height" default="0.151138"/>
+  <xacro:arg name="wheel_radius" default="0.04"/>
+  <xacro:arg name="wheel_width" default="0.0352"/>
+  <xacro:arg name="wheel_base" default="0.2141"/>
+  <xacro:arg name="track_width" default="0.2141"/>
+  <xacro:arg name="wheel_fl_xyz" default="0.11 0.1035 -0.043073"/>
+  <xacro:arg name="wheel_fr_xyz" default="0.11 -0.1035 -0.043073"/>
+  <xacro:arg name="wheel_rl_xyz" default="-0.11 0.1035 -0.039499"/>
+  <xacro:arg name="wheel_rr_xyz" default="-0.11 -0.1035 -0.039499"/>
+
+  <xacro:arg name="imu_xyz" default="0.006176 0.0125 0.023"/>
+  <xacro:arg name="imu_rpy" default="0 0 -1.5707963"/>
+  <xacro:arg name="mag_xyz" default="0.006176 0.0125 0.023"/>
+  <xacro:arg name="mag_rpy" default="-3.1415926 0 -1.5707963"/>
+  <xacro:arg name="body_xyz" default="0.018482107 -0.012812206 0.12667"/>
+  <xacro:arg name="body_rpy" default="0 0 1.16937"/>
+  <xacro:arg name="lidar_xyz" default="0.008 0.0 0.12"/>
+  <xacro:arg name="lidar_rpy" default="0.0 0.0 1.1693706"/>
+  <xacro:arg name="camera_xyz" default="0.145 0.0 0.06"/>
+  <xacro:arg name="camera_rpy" default="0.0 0.0 0.0"/>
+
+  <!-- Publish odom -> base_link TF from planar_move ONLY when state_fusion_backend is disabled -->
+  <xacro:arg name="publish_sim_odom_tf" default="false"/>
+  <xacro:arg name="wheel_odom_frame" default="odom_wheel"/>
+
+  <xacro:property name="base_link" value="$(arg base_link)"/>
+  <xacro:property name="imu_link" value="$(arg imu_link)"/>
+  <xacro:property name="mag_link" value="$(arg mag_link)"/>
+  <xacro:property name="body_link" value="$(arg body_link)"/>
+  <xacro:property name="lidar_link" value="$(arg lidar_link)"/>
+  <xacro:property name="camera_link" value="$(arg camera_link)"/>
+  <xacro:property name="wheel_radius" value="$(arg wheel_radius)"/>
+  <xacro:property name="wheel_width" value="$(arg wheel_width)"/>
+
+  <xacro:fusionlynx_materials/>
+  <xacro:fusionlynx_base
+    base_link="${base_link}"
+    imu_link="${imu_link}"
+    mag_link="${mag_link}"
+    body_link="${body_link}"
+    base_length="$(arg base_length)"
+    base_width="$(arg base_width)"
+    base_height="$(arg base_height)"
+    imu_xyz="$(arg imu_xyz)"
+    imu_rpy="$(arg imu_rpy)"
+    mag_xyz="$(arg mag_xyz)"
+    mag_rpy="$(arg mag_rpy)"
+    body_xyz="$(arg body_xyz)"
+    body_rpy="$(arg body_rpy)"
+    base_mesh="$(arg base_mesh)"/>
+
+  <!-- Simulation wheels: identical geometry and joints to fusionlynx_description, with inertial tensors for ODE -->
+  <xacro:property name="wheel_rpy" value="1.57079632679 0 0"/>
+  <xacro:macro name="sim_wheel_link" params="name xyz mesh_file">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_file}"/>
+        </geometry>
+        <material name="rubber_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.35"/>
+        <inertia ixx="0.000176" ixy="0.0" ixz="0.0" iyy="0.000176" iyz="0.0" izz="0.00028"/>
+      </inertial>
+    </link>
+    <joint name="${base_link}_to_${name}" type="continuous">
+      <parent link="${base_link}"/>
+      <child link="${name}"/>
+      <origin xyz="${xyz}" rpy="${wheel_rpy}"/>
+      <axis xyz="0 0 1"/>
+      <limit effort="100" velocity="20"/>
+      <dynamics damping="0.05" friction="0.01"/>
+    </joint>
+    <gazebo reference="${name}">
+      <material>Gazebo/DarkGrey</material>
+      <!-- Low contact friction lets planar_move drive holonomically without lateral snagging -->
+      <mu1>0.01</mu1>
+      <mu2>0.01</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:sim_wheel_link name="wheel_fl_link" xyz="$(arg wheel_fl_xyz)" mesh_file="$(arg front_left_wheel_mesh)"/>
+  <xacro:sim_wheel_link name="wheel_fr_link" xyz="$(arg wheel_fr_xyz)" mesh_file="$(arg front_right_wheel_mesh)"/>
+  <xacro:sim_wheel_link name="wheel_rl_link" xyz="$(arg wheel_rl_xyz)" mesh_file="$(arg back_left_wheel_mesh)"/>
+  <xacro:sim_wheel_link name="wheel_rr_link" xyz="$(arg wheel_rr_xyz)" mesh_file="$(arg back_right_wheel_mesh)"/>
+
+  <xacro:fusionlynx_lidar
+    base_link="${base_link}"
+    lidar_link="${lidar_link}"
+    lidar_xyz="$(arg lidar_xyz)"
+    lidar_rpy="$(arg lidar_rpy)"
+    lidar_mesh="$(arg lidar_mesh)"/>
+
+  <xacro:fusionlynx_camera
+    base_link="${base_link}"
+    camera_link="${camera_link}"
+    camera_xyz="$(arg camera_xyz)"
+    camera_rpy="$(arg camera_rpy)"
+    camera_mesh="$(arg camera_mesh)"/>
+
+  <!-- Gazebo visual materials -->
+  <gazebo reference="${base_link}">
+    <material>Gazebo/Green</material>
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
+  </gazebo>
+  <gazebo reference="${lidar_link}">
+    <material>Gazebo/Black</material>
+  </gazebo>
+  <gazebo reference="${camera_link}">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+
+  <!-- Holonomic mecanum base drive: subscribes /cmd_vel, publishes /motioncore/wheel_odom -->
+  <gazebo>
+    <plugin name="fusionlynx_planar_move" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <remapping>cmd_vel:=/cmd_vel</remapping>
+        <remapping>odom:=/motioncore/wheel_odom</remapping>
+      </ros>
+      <update_rate>50.0</update_rate>
+      <publish_rate>50.0</publish_rate>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>$(arg publish_sim_odom_tf)</publish_odom_tf>
+      <odometry_frame>$(arg wheel_odom_frame)</odometry_frame>
+      <robot_base_frame>${base_link}</robot_base_frame>
+      <covariance_x>0.0009</covariance_x>
+      <covariance_y>0.0009</covariance_y>
+      <covariance_yaw>0.0025</covariance_yaw>
+    </plugin>
+  </gazebo>
+
+  <!-- Wheel joint state publisher -->
+  <gazebo>
+    <plugin name="fusionlynx_joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+      <ros>
+        <remapping>~/out:=/joint_states</remapping>
+      </ros>
+      <update_rate>30.0</update_rate>
+      <joint_name>${base_link}_to_wheel_fl_link</joint_name>
+      <joint_name>${base_link}_to_wheel_fr_link</joint_name>
+      <joint_name>${base_link}_to_wheel_rl_link</joint_name>
+      <joint_name>${base_link}_to_wheel_rr_link</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- Ground truth odometry for evaluation -->
+  <gazebo>
+    <plugin name="fusionlynx_ground_truth" filename="libgazebo_ros_p3d.so">
+      <ros>
+        <remapping>odom:=/sim/ground_truth/odom</remapping>
+      </ros>
+      <body_name>${base_link}</body_name>
+      <frame_name>world</frame_name>
+      <update_rate>50.0</update_rate>
+      <xyz_offset>0 0 0</xyz_offset>
+      <rpy_offset>0 0 0</rpy_offset>
+      <gaussian_noise>0.0</gaussian_noise>
+    </plugin>
+  </gazebo>
+
+  <!-- Simulated Unitree 4D UniLidar L2 (360 deg x 96 deg dome FOV, 18 rings) -> /unilidar/cloud_raw -->
+  <gazebo reference="${lidar_link}">
+    <sensor name="unilidar_l2" type="ray">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10.0</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>18</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.10472</min_angle>
+            <max_angle>1.57080</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.30</min>
+          <max>30.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="unilidar_cloud_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <remapping>~/out:=/unilidar/cloud_raw</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>unilidar_lidar</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Simulated UniLidar L2 internal IMU on body -> /unilidar/imu -->
+  <gazebo reference="${body_link}">
+    <sensor name="unilidar_imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>200.0</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="unilidar_imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <remapping>~/out:=/unilidar/imu</remapping>
+        </ros>
+        <frame_name>${body_link}</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Simulated MotionCore chassis IMU on imu_link -> /motioncore/imu/data -->
+  <gazebo reference="${imu_link}">
+    <sensor name="motioncore_imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100.0</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="motioncore_imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <remapping>~/out:=/motioncore/imu/data</remapping>
+        </ros>
+        <frame_name>${imu_link}</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Simulated RGB Camera on camera_link -> /camera/image_raw -->
+  <gazebo reference="${camera_link}">
+    <sensor name="front_camera" type="camera">
+      <always_on>true</always_on>
+      <update_rate>15.0</update_rate>
+      <camera>
+        <horizontal_fov>1.04719755</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>50.0</far>
+        </clip>
+      </camera>
+      <plugin name="front_camera_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <remapping>front_camera/image_raw:=/camera/image_raw</remapping>
+          <remapping>front_camera/camera_info:=/camera/camera_info</remapping>
+        </ros>
+        <frame_name>${camera_link}</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+</robot>
