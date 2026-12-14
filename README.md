@@ -52,7 +52,7 @@ Gazebo 4D 激光雷达融合 SLAM + 2D 栅格地图 + Nav2 自主导航仿真：
 
 ```bash
 ros2 launch fusionlynx_gazebo sim_slam_nav2.launch.py gui:=true use_rviz:=true
-ros2 run fusionlynx_gazebo run_slam_nav2_demo.py
+ros2 run fusionlynx_gazebo run_slam_nav2_eval.py
 ```
 
 完整架构与接口契约见 `docs/architecture.md`，Git 管理规则见

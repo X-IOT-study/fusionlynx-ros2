@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Closed-loop holonomic SLAM demo & quantitative evaluation script for fusionlynx_gazebo.
+"""Closed-loop holonomic SLAM quantitative evaluation script for fusionlynx_gazebo.
 
 Drives FusionLynx around a collision-free closed loop in fusionlynx_arena.world,
 computes header.stamp-synchronized 2D ATE and SE(2) 1s RPE via eval_core, and
@@ -33,10 +33,10 @@ from fusionlynx_gazebo.eval_core import (
 )
 
 
-class SlamDemoRunner(Node):
+class SlamEvaluator(Node):
     def __init__(self, metrics_out: Path, use_sim_time: bool = True):
         super().__init__(
-            "fusionlynx_slam_demo_runner",
+            "fusionlynx_slam_evaluator",
             parameter_overrides=[Parameter("use_sim_time", Parameter.Type.BOOL, use_sim_time)],
         )
         self.metrics_out = metrics_out
@@ -219,7 +219,7 @@ def main():
     clean_argv = remove_ros_args(sys.argv)[1:]
     metrics_out = Path(clean_argv[0]) if clean_argv else Path("/tmp/fusionlynx_slam_metrics.json")
     rclpy.init(args=sys.argv)
-    node = SlamDemoRunner(metrics_out, use_sim_time=True)
+    node = SlamEvaluator(metrics_out, use_sim_time=True)
     try:
         if not node.wait_ready(timeout=25.0):
             print("ERROR: Timed out waiting for simulation/SLAM topics.")

@@ -101,8 +101,8 @@ ros2 run fusionlynx_gazebo test_sim_smoke.py /motioncore/wheel_odom
 ros2 run fusionlynx_gazebo test_sim_smoke.py /odom
 
 # Closed-loop SLAM + 2D GridMap + Nav2 autonomous navigation evaluation
-ros2 run fusionlynx_gazebo run_slam_nav2_demo.py /tmp/fusionlynx_eval
+ros2 run fusionlynx_gazebo run_slam_nav2_eval.py /tmp/fusionlynx_eval
 
 # Offline deterministic recomputation of metrics, NPZ error arrays, and figures
-ros2 run fusionlynx_gazebo run_slam_nav2_demo.py --recompute /tmp/fusionlynx_eval
+ros2 run fusionlynx_gazebo run_slam_nav2_eval.py --recompute /tmp/fusionlynx_eval
 ```
