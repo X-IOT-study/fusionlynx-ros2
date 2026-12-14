@@ -312,7 +312,7 @@ class TestGazeboEvalAndSim(unittest.TestCase):
         import importlib.util
 
         spec = importlib.util.spec_from_file_location(
-            "run_slam_nav2_demo", PKG_ROOT / "scripts" / "run_slam_nav2_demo.py"
+            "run_slam_nav2_eval", PKG_ROOT / "scripts" / "run_slam_nav2_eval.py"
         )
         mod = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
