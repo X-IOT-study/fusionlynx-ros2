@@ -1,12 +1,54 @@
 {
   "version": 1,
   "created_at": "2026-10-26T11:57:42Z",
-  "updated_at": "2026-11-06T08:52:32Z",
+  "updated_at": "2026-12-14T03:07:57Z",
   "files": {
     ".claude/settings.json": {
       "sha256": "79e2b2f370b0e275e126a061d864b44cebc82bb56b041e238349443f96240447",
       "size": 265,
       "normalized_sha256": "79e2b2f370b0e275e126a061d864b44cebc82bb56b041e238349443f96240447"
+    },
+    ".claude/skills/agent-observability/tests/test_agent_identity.py": {
+      "role": "observe",
+      "sha256": "5cd6fd7c23668a852d8e3cd12224a28334f98c3f38a9836d060d0fc257b1f0d4",
+      "size": 3494,
+      "normalized_sha256": "5cd6fd7c23668a852d8e3cd12224a28334f98c3f38a9836d060d0fc257b1f0d4"
+    },
+    ".claude/skills/agent-observability/tests/test_build_dashboard_data.py": {
+      "role": "observe",
+      "sha256": "790b1040e41ab14c0c7fcd3c3a9c8033fca0763195d81e4de0e1026f69d53f11",
+      "size": 32259,
+      "normalized_sha256": "790b1040e41ab14c0c7fcd3c3a9c8033fca0763195d81e4de0e1026f69d53f11"
+    },
+    ".claude/skills/agent-observability/tests/test_cls_sink.py": {
+      "role": "observe",
+      "sha256": "982c48fab86f9de3582f659afc825102b30f0287ef8a0e4fc75b7022b9f6cf70",
+      "size": 7882,
+      "normalized_sha256": "982c48fab86f9de3582f659afc825102b30f0287ef8a0e4fc75b7022b9f6cf70"
+    },
+    ".claude/skills/agent-observability/tests/test_collector.py": {
+      "role": "observe",
+      "sha256": "9d766315acfdf505e9741dde1c4f1dbf7fb82dce513a0ce8722e7261139f82e0",
+      "size": 29345,
+      "normalized_sha256": "9d766315acfdf505e9741dde1c4f1dbf7fb82dce513a0ce8722e7261139f82e0"
+    },
+    ".claude/skills/agent-observability/tests/test_devflow.py": {
+      "role": "observe",
+      "sha256": "1d795f585d468659db19212d45fa856b546363d1b745d2a6c2c611e0f9bd3e12",
+      "size": 20070,
+      "normalized_sha256": "1d795f585d468659db19212d45fa856b546363d1b745d2a6c2c611e0f9bd3e12"
+    },
+    ".claude/skills/agent-observability/tests/test_pricing_overrides.py": {
+      "role": "observe",
+      "sha256": "c44b1716251cb021c7067e62c2484dc5d8dc85d7a878bf1f89c26bfe3a323383",
+      "size": 19587,
+      "normalized_sha256": "c44b1716251cb021c7067e62c2484dc5d8dc85d7a878bf1f89c26bfe3a323383"
+    },
+    ".claude/skills/agent-observability/tests/test_runtime_flow.py": {
+      "role": "observe",
+      "sha256": "f908b959d18754f7ceedae0416fb7cda2873b3b0bbcbd77073a9a34d70f941d3",
+      "size": 3703,
+      "normalized_sha256": "f908b959d18754f7ceedae0416fb7cda2873b3b0bbcbd77073a9a34d70f941d3"
     },
     ".gitattributes": {
       "role": "index",
@@ -14,11 +56,35 @@
       "size": 564,
       "normalized_sha256": "9bba0e386f6a78010cfec296984bdf91b78f62774a56b407c660fd6c606afd3e"
     },
+    ".githooks/commit-msg": {
+      "role": "index",
+      "sha256": "04ce1db1b8d519c37cc131fe38c375cc0e4dcfbaa1313bf9b3ba005a51fd176d",
+      "size": 2483,
+      "normalized_sha256": "04ce1db1b8d519c37cc131fe38c375cc0e4dcfbaa1313bf9b3ba005a51fd176d"
+    },
+    ".githooks/pre-commit": {
+      "role": "index",
+      "sha256": "25a5de94732e0a897f3bf8356166e37396946ac041b0a603aa07e6082a8d47f9",
+      "size": 5298,
+      "normalized_sha256": "25a5de94732e0a897f3bf8356166e37396946ac041b0a603aa07e6082a8d47f9"
+    },
+    ".githooks/pre-push": {
+      "role": "index",
+      "sha256": "4a3665e852b9bd04ef5ba699dc5f2e3aac0d17634ff32141e8f5dbc529a19a7c",
+      "size": 3486,
+      "normalized_sha256": "4a3665e852b9bd04ef5ba699dc5f2e3aac0d17634ff32141e8f5dbc529a19a7c"
+    },
+    ".github/pull_request_template.md": {
+      "role": "index",
+      "sha256": "d5a4c28e96e9f74c224a7d36656438555bb5b123f75d8fa1ea9ff1ecdf92a5f8",
+      "size": 544,
+      "normalized_sha256": "d5a4c28e96e9f74c224a7d36656438555bb5b123f75d8fa1ea9ff1ecdf92a5f8"
+    },
     ".gitignore": {
       "role": "index",
-      "sha256": "abbbbd4025b2d7f267361909a09549807e7f41b21cc1dc81c32f640427543a15",
-      "size": 2379,
-      "normalized_sha256": "abbbbd4025b2d7f267361909a09549807e7f41b21cc1dc81c32f640427543a15"
+      "sha256": "8db841e1db33a5241766dca108767a484d6f44d2fadffb4713160ee1790dd63b",
+      "size": 2477,
+      "normalized_sha256": "8db841e1db33a5241766dca108767a484d6f44d2fadffb4713160ee1790dd63b"
     },
     ".gitmodules": {
       "role": "index",
@@ -33,33 +99,27 @@
       "normalized_sha256": "36011d3932c7aad1ebecccf2faf7733c746629711a91e97cce3c1425986f3179"
     },
     "AGENTS.md": {
-      "sha256": "6a9508515d1ecba203865e2a17f49cf6e00f4785aea9021ee533b78c8593fba1",
-      "size": 25230,
-      "normalized_sha256": "6a9508515d1ecba203865e2a17f49cf6e00f4785aea9021ee533b78c8593fba1"
+      "sha256": "944a29444a2255cd832b61b7cc515e39c0d649870a4da430711347e0414d93cf",
+      "size": 34370,
+      "normalized_sha256": "944a29444a2255cd832b61b7cc515e39c0d649870a4da430711347e0414d93cf"
     },
     "README.md": {
       "role": "index",
-      "sha256": "78d84efdd3298261ef834284b2ee8fbb8e5096fbbbee26682058b795a6451adf",
-      "size": 1185,
-      "normalized_sha256": "78d84efdd3298261ef834284b2ee8fbb8e5096fbbbee26682058b795a6451adf"
+      "sha256": "1b35c2b1e0502a2b7b9c6a7b3f3ecf289c4300b3c7459535a1f3645d7d0f5fed",
+      "size": 12395,
+      "normalized_sha256": "1b35c2b1e0502a2b7b9c6a7b3f3ecf289c4300b3c7459535a1f3645d7d0f5fed"
     },
     "TODO.md": {
       "role": "index",
-      "sha256": "31d38a29fcf61addc0e6a0812ad4c942ae343f5e1a5da31438a950f53c021e2c",
-      "size": 381,
-      "normalized_sha256": "31d38a29fcf61addc0e6a0812ad4c942ae343f5e1a5da31438a950f53c021e2c"
-    },
-    "analyze_imu.py": {
-      "role": "index",
-      "sha256": "ec46af3cfd8680c92076e016933665479097008abe313ab8e8ca958d584ed0df",
-      "size": 4592,
-      "normalized_sha256": "ec46af3cfd8680c92076e016933665479097008abe313ab8e8ca958d584ed0df"
+      "sha256": "0fa8c949ee80bde6bbf3e417bc2edba41f6aa97918c8401862fbdddda80fd018",
+      "size": 1692,
+      "normalized_sha256": "0fa8c949ee80bde6bbf3e417bc2edba41f6aa97918c8401862fbdddda80fd018"
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "e79b8939084c9c939499852f6291fd136bcc5e3b234bb25a995d759d738743c9",
-      "size": 67784,
-      "normalized_sha256": "e79b8939084c9c939499852f6291fd136bcc5e3b234bb25a995d759d738743c9"
+      "sha256": "c956f1c1ac3dd469c1113abb93e081b221c3fedaf5eddd5035360b603e55e2e5",
+      "size": 93233,
+      "normalized_sha256": "c956f1c1ac3dd469c1113abb93e081b221c3fedaf5eddd5035360b603e55e2e5"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -69,33 +129,9 @@
     },
     "aoci.txt": {
       "role": "index",
-      "sha256": "7731b8459f1f96fe77769b736707c15275bfdcaeebacabffe72775ac14009762",
-      "size": 296,
-      "normalized_sha256": "7731b8459f1f96fe77769b736707c15275bfdcaeebacabffe72775ac14009762"
-    },
-    "check_l2_cloud.py": {
-      "role": "index",
-      "sha256": "1dcf092d473d1504c80de4155cde84daadb710bd4bf73722b13387f688a6e716",
-      "size": 1069,
-      "normalized_sha256": "1dcf092d473d1504c80de4155cde84daadb710bd4bf73722b13387f688a6e716"
-    },
-    "clion_build.sh": {
-      "role": "index",
-      "sha256": "ab42f3133941dd203d5ba1f750d1b44b5a865bee5ebfa0f7c4499299c3890c07",
-      "size": 2498,
-      "normalized_sha256": "ab42f3133941dd203d5ba1f750d1b44b5a865bee5ebfa0f7c4499299c3890c07"
-    },
-    "clion_debug.sh": {
-      "role": "index",
-      "sha256": "39c1a4e226a3a9d03c71e8ea62af47b1d0101fabae3e7347e0aae4229c22b35d",
-      "size": 414,
-      "normalized_sha256": "39c1a4e226a3a9d03c71e8ea62af47b1d0101fabae3e7347e0aae4229c22b35d"
-    },
-    "daily_execution_checklist.md": {
-      "role": "index",
-      "sha256": "3d15e1b97aa4fe98c541bfdec08fe5c0aa8b36d4d040749f3287d873a1d7d886",
-      "size": 5028,
-      "normalized_sha256": "3d15e1b97aa4fe98c541bfdec08fe5c0aa8b36d4d040749f3287d873a1d7d886"
+      "sha256": "05fb0095bf0290596e966053d9f4997d68856b9a77f27223324a63b8f9aa0581",
+      "size": 819,
+      "normalized_sha256": "05fb0095bf0290596e966053d9f4997d68856b9a77f27223324a63b8f9aa0581"
     },
     "data/README.md": {
       "role": "index",
@@ -111,9 +147,27 @@
     },
     "docs/architecture.md": {
       "role": "index",
-      "sha256": "8326cbe592d1cfe0e1799037120db645870f570c50f7935bddca3b5b3d4a9d98",
-      "size": 2278,
-      "normalized_sha256": "8326cbe592d1cfe0e1799037120db645870f570c50f7935bddca3b5b3d4a9d98"
+      "sha256": "9264ed0f84929638408fc5cc0289cc5f56199b2b639ab94531b5a949c45be4bb",
+      "size": 2902,
+      "normalized_sha256": "9264ed0f84929638408fc5cc0289cc5f56199b2b639ab94531b5a949c45be4bb"
+    },
+    "docs/archive/README.md": {
+      "role": "index",
+      "sha256": "02911d1a38ae5b336f78bbcf6196c564f8918a88a02cd778b5af683a92cc6b7d",
+      "size": 459,
+      "normalized_sha256": "02911d1a38ae5b336f78bbcf6196c564f8918a88a02cd778b5af683a92cc6b7d"
+    },
+    "docs/archive/daily_execution_checklist.md": {
+      "role": "index",
+      "sha256": "3d15e1b97aa4fe98c541bfdec08fe5c0aa8b36d4d040749f3287d873a1d7d886",
+      "size": 5028,
+      "normalized_sha256": "3d15e1b97aa4fe98c541bfdec08fe5c0aa8b36d4d040749f3287d873a1d7d886"
+    },
+    "docs/archive/slam_thesis_workflow.md": {
+      "role": "index",
+      "sha256": "b486610064cf9c5e5c0c7f033160e97ced7886a0b00d9570166c128cfc68ab25",
+      "size": 18402,
+      "normalized_sha256": "b486610064cf9c5e5c0c7f033160e97ced7886a0b00d9570166c128cfc68ab25"
     },
     "docs/deployment.md": {
       "role": "index",
@@ -129,9 +183,9 @@
     },
     "docs/development/git_workflow.md": {
       "role": "index",
-      "sha256": "d1c26d835c3882bcd4548bcc2b537378af0d58d08f562d7ac35fa67b4793a001",
-      "size": 5914,
-      "normalized_sha256": "d1c26d835c3882bcd4548bcc2b537378af0d58d08f562d7ac35fa67b4793a001"
+      "sha256": "ec66809fc627b9a26e66e5f6f185530893cddeef44ed13aa91b5e8e9ffdbf15f",
+      "size": 10497,
+      "normalized_sha256": "ec66809fc627b9a26e66e5f6f185530893cddeef44ed13aa91b5e8e9ffdbf15f"
     },
     "docs/fusion.md": {
       "role": "index",
@@ -147,9 +201,9 @@
     },
     "docs/slam.md": {
       "role": "index",
-      "sha256": "f6fece2bdcc4d13aa5ec3a342971c6db3ff5d0d268e1a1c4bf5d0a8a843c71dc",
-      "size": 1711,
-      "normalized_sha256": "f6fece2bdcc4d13aa5ec3a342971c6db3ff5d0d268e1a1c4bf5d0a8a843c71dc"
+      "sha256": "23f9e765daca3ff6f9dad28a7a784544617ef69cab7ae9aa2bcd31d0df076748",
+      "size": 1918,
+      "normalized_sha256": "23f9e765daca3ff6f9dad28a7a784544617ef69cab7ae9aa2bcd31d0df076748"
     },
     "docs/tf.md": {
       "role": "index",
@@ -189,15 +243,45 @@
     },
     "project-overview.md": {
       "role": "index",
-      "sha256": "41a32a6d9b58f245e4ba31fe412114a243dd7465096053d05932ad3a936cefd4",
-      "size": 959,
-      "normalized_sha256": "41a32a6d9b58f245e4ba31fe412114a243dd7465096053d05932ad3a936cefd4"
+      "sha256": "73e464bc676dcc8f01ccd8a32a0b13ef2f98e79e7329cfda4692e29f6e03cb82",
+      "size": 1209,
+      "normalized_sha256": "73e464bc676dcc8f01ccd8a32a0b13ef2f98e79e7329cfda4692e29f6e03cb82"
     },
     "scripts/README.md": {
       "role": "index",
-      "sha256": "fa479212e803c51d2961d224d330440e9310ce5a807adf1638226f3bd0617999",
-      "size": 7295,
-      "normalized_sha256": "fa479212e803c51d2961d224d330440e9310ce5a807adf1638226f3bd0617999"
+      "sha256": "689b35845218ec4e983ef27c9f4499e776d38efa35a42c793f41800477319cc1",
+      "size": 9138,
+      "normalized_sha256": "689b35845218ec4e983ef27c9f4499e776d38efa35a42c793f41800477319cc1"
+    },
+    "scripts/archive/README.md": {
+      "role": "index",
+      "sha256": "e97e5c00b8487eb42b0f9cb6491388a564c5676dc8f50d4c2c7434fc6e3e078d",
+      "size": 349,
+      "normalized_sha256": "e97e5c00b8487eb42b0f9cb6491388a564c5676dc8f50d4c2c7434fc6e3e078d"
+    },
+    "scripts/archive/analyze_imu.py": {
+      "role": "index",
+      "sha256": "ec46af3cfd8680c92076e016933665479097008abe313ab8e8ca958d584ed0df",
+      "size": 4592,
+      "normalized_sha256": "ec46af3cfd8680c92076e016933665479097008abe313ab8e8ca958d584ed0df"
+    },
+    "scripts/archive/check_l2_cloud.py": {
+      "role": "index",
+      "sha256": "1dcf092d473d1504c80de4155cde84daadb710bd4bf73722b13387f688a6e716",
+      "size": 1069,
+      "normalized_sha256": "1dcf092d473d1504c80de4155cde84daadb710bd4bf73722b13387f688a6e716"
+    },
+    "scripts/archive/clion_build.sh": {
+      "role": "index",
+      "sha256": "ab42f3133941dd203d5ba1f750d1b44b5a865bee5ebfa0f7c4499299c3890c07",
+      "size": 2498,
+      "normalized_sha256": "ab42f3133941dd203d5ba1f750d1b44b5a865bee5ebfa0f7c4499299c3890c07"
+    },
+    "scripts/archive/clion_debug.sh": {
+      "role": "index",
+      "sha256": "39c1a4e226a3a9d03c71e8ea62af47b1d0101fabae3e7347e0aae4229c22b35d",
+      "size": 414,
+      "normalized_sha256": "39c1a4e226a3a9d03c71e8ea62af47b1d0101fabae3e7347e0aae4229c22b35d"
     },
     "scripts/collect_fusion_test_bag.py": {
       "role": "index",
@@ -265,17 +349,17 @@
       "size": 323,
       "normalized_sha256": "baf444a4c79db382579b84a9e20a227b758f1f1546a344a95051c5c568fdd233"
     },
-    "slam_thesis_workflow.md": {
-      "role": "index",
-      "sha256": "b486610064cf9c5e5c0c7f033160e97ced7886a0b00d9570166c128cfc68ab25",
-      "size": 18402,
-      "normalized_sha256": "b486610064cf9c5e5c0c7f033160e97ced7886a0b00d9570166c128cfc68ab25"
-    },
     "src/fusionlynx/AGENTS.md": {
       "role": "index",
-      "sha256": "28b669a3ad58725b7538a92e2543ce680b1bdffee344376b4e7685bffdf70131",
-      "size": 1724,
-      "normalized_sha256": "28b669a3ad58725b7538a92e2543ce680b1bdffee344376b4e7685bffdf70131"
+      "sha256": "a3c481f64fa0bacea51426f708e8ebdd016161bb57f4e6cc5cff7742774b0893",
+      "size": 1877,
+      "normalized_sha256": "a3c481f64fa0bacea51426f708e8ebdd016161bb57f4e6cc5cff7742774b0893"
+    },
+    "src/fusionlynx/README.md": {
+      "role": "index",
+      "sha256": "8b7193770576925f486d3ffa67459244f7abb89668d68db890de9ae2abd0525e",
+      "size": 2618,
+      "normalized_sha256": "8b7193770576925f486d3ffa67459244f7abb89668d68db890de9ae2abd0525e"
     },
     "src/fusionlynx/fusionlynx_bringup/CMakeLists.txt": {
       "role": "index",
@@ -285,9 +369,9 @@
     },
     "src/fusionlynx/fusionlynx_bringup/README.md": {
       "role": "index",
-      "sha256": "0bbe54b51142698100f56a238e22354e63a3a07f68c3d5d61ea2bcf9435ccf47",
-      "size": 2176,
-      "normalized_sha256": "0bbe54b51142698100f56a238e22354e63a3a07f68c3d5d61ea2bcf9435ccf47"
+      "sha256": "a06269a6535317a6ce133b9f76952cb5fb3bd7fea75e001268cbaab5ada1fa55",
+      "size": 4734,
+      "normalized_sha256": "a06269a6535317a6ce133b9f76952cb5fb3bd7fea75e001268cbaab5ada1fa55"
     },
     "src/fusionlynx/fusionlynx_bringup/launch/pc.launch.py": {
       "role": "index",
@@ -306,6 +390,12 @@
       "sha256": "117f2f347178b93666339a183c9363cfe73aa9903e578197a3babbbeaa27278e",
       "size": 435,
       "normalized_sha256": "117f2f347178b93666339a183c9363cfe73aa9903e578197a3babbbeaa27278e"
+    },
+    "src/fusionlynx/fusionlynx_description/README.md": {
+      "role": "index",
+      "sha256": "1a139ea37d10d048953b2c97f0746b614dd4ed8dabaee87e3d818b4a5208e15e",
+      "size": 6288,
+      "normalized_sha256": "1a139ea37d10d048953b2c97f0746b614dd4ed8dabaee87e3d818b4a5208e15e"
     },
     "src/fusionlynx/fusionlynx_description/config/display.rviz": {
       "role": "index",
@@ -362,9 +452,9 @@
     },
     "src/fusionlynx/fusionlynx_description/package.xml": {
       "role": "index",
-      "sha256": "651375401e972cd032f5a8142426ae25115d3273ecb297a4e6d5d4dbaa41d072",
-      "size": 903,
-      "normalized_sha256": "651375401e972cd032f5a8142426ae25115d3273ecb297a4e6d5d4dbaa41d072"
+      "sha256": "621b07d3e216c533951a7c1d355d034a2f28b7559a6d230b7bc31385413ea6b1",
+      "size": 940,
+      "normalized_sha256": "621b07d3e216c533951a7c1d355d034a2f28b7559a6d230b7bc31385413ea6b1"
     },
     "src/fusionlynx/fusionlynx_description/scripts/static_joint_state_publisher.py": {
       "role": "index",
@@ -408,6 +498,336 @@
       "size": 1579,
       "normalized_sha256": "3dcd092fdfede9541024bdf2f26e48672f0747353b1a6c2c6f2fe612311945a4"
     },
+    "src/fusionlynx/fusionlynx_gazebo/CMakeLists.txt": {
+      "role": "index",
+      "sha256": "0f8c1aaec572bc15402579da55ad8cc92740c0fec5123bae70ce47825f297a33",
+      "size": 955,
+      "normalized_sha256": "0f8c1aaec572bc15402579da55ad8cc92740c0fec5123bae70ce47825f297a33"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/README.md": {
+      "role": "index",
+      "sha256": "404fd9d4c5eb353b34a5e0bd4f738b9e187fc61a398be8d26b929b98b2529716",
+      "size": 11365,
+      "normalized_sha256": "404fd9d4c5eb353b34a5e0bd4f738b9e187fc61a398be8d26b929b98b2529716"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/config/nav2_params.yaml": {
+      "role": "index",
+      "sha256": "1b064b1fb65c05aa25eb0eef0312297b940089d19efeaca21b0f73c3574fdd15",
+      "size": 7041,
+      "normalized_sha256": "1b064b1fb65c05aa25eb0eef0312297b940089d19efeaca21b0f73c3574fdd15"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/config/rviz_dark_cyberpunk.qss": {
+      "role": "index",
+      "sha256": "e5f08af3e576f108ff1605c4592637b5b04d44e06c3a3651bbc7f833419ca34c",
+      "size": 682,
+      "normalized_sha256": "e5f08af3e576f108ff1605c4592637b5b04d44e06c3a3651bbc7f833419ca34c"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/config/sim_slam_nav2.rviz": {
+      "role": "index",
+      "sha256": "f52371d8586f2cc44a90e7de5a910503429d85b25b10d7267050b234f52c0482",
+      "size": 6760,
+      "normalized_sha256": "f52371d8586f2cc44a90e7de5a910503429d85b25b10d7267050b234f52c0482"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/config/sim_slam_nav2_cyberpunk.rviz": {
+      "role": "index",
+      "sha256": "d47817e760c02324c8d78f4de7da89b778e51878a667231a9eeb50882b417495",
+      "size": 6760,
+      "normalized_sha256": "d47817e760c02324c8d78f4de7da89b778e51878a667231a9eeb50882b417495"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/config/unilidar_L2_sim.yaml": {
+      "role": "index",
+      "sha256": "cc6e195220d7ba36877406488129f296e58111ec89066dce0d45ec5d3332edd8",
+      "size": 1725,
+      "normalized_sha256": "cc6e195220d7ba36877406488129f296e58111ec89066dce0d45ec5d3332edd8"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/fusionlynx_gazebo/__init__.py": {
+      "role": "index",
+      "sha256": "55b166b71ea3117b22e9d52b6dc7327b1bd672041527760eff1b4467c8e31e48",
+      "size": 959,
+      "normalized_sha256": "55b166b71ea3117b22e9d52b6dc7327b1bd672041527760eff1b4467c8e31e48"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/fusionlynx_gazebo/eval_core.py": {
+      "role": "index",
+      "sha256": "e08f6f70a14d4b1e866a3dedeb0d60ac204c43e6d8707d7ea76937e41c3f854b",
+      "size": 13667,
+      "normalized_sha256": "e08f6f70a14d4b1e866a3dedeb0d60ac204c43e6d8707d7ea76937e41c3f854b"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/fusionlynx_gazebo/sim_kernels.py": {
+      "role": "index",
+      "sha256": "905e69ccecca6705b85f6108662ce616fa1932ff47eb2b557c465fd2432bce4a",
+      "size": 9286,
+      "normalized_sha256": "905e69ccecca6705b85f6108662ce616fa1932ff47eb2b557c465fd2432bce4a"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/launch/sim.launch.py": {
+      "role": "index",
+      "sha256": "1441f31976394670c439e43667d30d1b6941afb58e3e6bf7dc30e3316a4169b2",
+      "size": 20272,
+      "normalized_sha256": "1441f31976394670c439e43667d30d1b6941afb58e3e6bf7dc30e3316a4169b2"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/launch/sim_slam.launch.py": {
+      "role": "index",
+      "sha256": "3bcc0416c076abd11105da8ac321847aa6f523acd8b7e6c0650c32d269cf10b4",
+      "size": 2767,
+      "normalized_sha256": "3bcc0416c076abd11105da8ac321847aa6f523acd8b7e6c0650c32d269cf10b4"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/launch/sim_slam_nav2.launch.py": {
+      "role": "index",
+      "sha256": "9ab00ef24ea14b77dba3c394e215773e3788001805a5a40fc09bd359130ea2ae",
+      "size": 6116,
+      "normalized_sha256": "9ab00ef24ea14b77dba3c394e215773e3788001805a5a40fc09bd359130ea2ae"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/package.xml": {
+      "role": "index",
+      "sha256": "1f0c1670bd623a98b418b7accea8ec6e970e6b3f572e97990bdaa7e4bb8cb064",
+      "size": 1994,
+      "normalized_sha256": "1f0c1670bd623a98b418b7accea8ec6e970e6b3f572e97990bdaa7e4bb8cb064"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/build_blender_scenes.py": {
+      "role": "index",
+      "sha256": "48cdf629e142d00cdf589b44f917368972a410fd2522e85c2c341e152e957e66",
+      "size": 17874,
+      "normalized_sha256": "48cdf629e142d00cdf589b44f917368972a410fd2522e85c2c341e152e957e66"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/persistent_map_viz_node.py": {
+      "role": "index",
+      "sha256": "c42f7e556824686693cbaed12cb057eb812bc3386022159cacfeb7a89eb1d103",
+      "size": 10139,
+      "normalized_sha256": "c42f7e556824686693cbaed12cb057eb812bc3386022159cacfeb7a89eb1d103"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/run_slam_eval.py": {
+      "role": "index",
+      "sha256": "657646312ee817b39c3198c8723e0cd58b814f55b82b66b9a735068d09e0383e",
+      "size": 9832,
+      "normalized_sha256": "657646312ee817b39c3198c8723e0cd58b814f55b82b66b9a735068d09e0383e"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/run_slam_nav2_eval.py": {
+      "role": "index",
+      "sha256": "4005e58e89b9df74ab78c912ca5c41e943a5c2ca3d6374ae4549cb3b82e71327",
+      "size": 23890,
+      "normalized_sha256": "4005e58e89b9df74ab78c912ca5c41e943a5c2ca3d6374ae4549cb3b82e71327"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/unilidar_4d_sim_node.py": {
+      "role": "index",
+      "sha256": "ec6c4f82ea65d9e483a99ca740ba17174408800a310c0689e927983330a50927",
+      "size": 3884,
+      "normalized_sha256": "ec6c4f82ea65d9e483a99ca740ba17174408800a310c0689e927983330a50927"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/scripts/wheel_odom_sim_node.py": {
+      "role": "index",
+      "sha256": "c18b7d538d9cbd6e0d926684c8a611e2817d60c1f3ed38daabbeb394dfdd8b8b",
+      "size": 3913,
+      "normalized_sha256": "c18b7d538d9cbd6e0d926684c8a611e2817d60c1f3ed38daabbeb394dfdd8b8b"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/test/test_gazebo_eval_and_sim.py": {
+      "role": "observe",
+      "sha256": "d2a07aff9c43666cc0694188ad36c14d6a538d12413f039e09b6f66eb52c9134",
+      "size": 16903,
+      "normalized_sha256": "d2a07aff9c43666cc0694188ad36c14d6a538d12413f039e09b6f66eb52c9134"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/test/test_sim_smoke.py": {
+      "role": "observe",
+      "sha256": "59616fb3169274c8c710c28b3710915e7987c887b45b98792c4dcb0464258b87",
+      "size": 7483,
+      "normalized_sha256": "59616fb3169274c8c710c28b3710915e7987c887b45b98792c4dcb0464258b87"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/urdf/fusionlynx_gazebo.urdf.xacro": {
+      "role": "index",
+      "sha256": "fa21e08128ad64e005fa83b7b2225b1805135f6a8ca0e48a525492da94e73962",
+      "size": 13358,
+      "normalized_sha256": "fa21e08128ad64e005fa83b7b2225b1805135f6a8ca0e48a525492da94e73962"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/corridor_atrium.world": {
+      "role": "index",
+      "sha256": "b896bcc64179863551b18949264660b9731bbba0d17a842c763c2b11011f1675",
+      "size": 5391,
+      "normalized_sha256": "b896bcc64179863551b18949264660b9731bbba0d17a842c763c2b11011f1675"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/fusionlynx_arena.world": {
+      "role": "index",
+      "sha256": "76b9f5ffaf17af83dab6d481faf1c455d2c6e84ad67e607822e6a131fdff7bbe",
+      "size": 8225,
+      "normalized_sha256": "76b9f5ffaf17af83dab6d481faf1c455d2c6e84ad67e607822e6a131fdff7bbe"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_floor_concrete.mtl": {
+      "role": "index",
+      "sha256": "ca33f6aac72b4c1a0518e9d6bfc21a26d7f4be835abcceb2e4af83796282afc3",
+      "size": 242,
+      "normalized_sha256": "ca33f6aac72b4c1a0518e9d6bfc21a26d7f4be835abcceb2e4af83796282afc3"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_floor_concrete.obj": {
+      "role": "index",
+      "sha256": "9cde09da74bdb5064180b7812611bfd1f8a510c49d6dbd2c58469719984462c3",
+      "size": 734,
+      "normalized_sha256": "9cde09da74bdb5064180b7812611bfd1f8a510c49d6dbd2c58469719984462c3"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_foliage_green.mtl": {
+      "role": "index",
+      "sha256": "8b1824c4c0b8ae8887fe5a39efedcfd603574ac466c1457a1f899cc69249743b",
+      "size": 241,
+      "normalized_sha256": "8b1824c4c0b8ae8887fe5a39efedcfd603574ac466c1457a1f899cc69249743b"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_foliage_green.obj": {
+      "role": "index",
+      "sha256": "ed244c2b6b1b49ce31b72944beab421d1dcfc1992a8152a230d0a920ab0586af",
+      "size": 2847,
+      "normalized_sha256": "ed244c2b6b1b49ce31b72944beab421d1dcfc1992a8152a230d0a920ab0586af"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_light_emissive.mtl": {
+      "role": "index",
+      "sha256": "754613e1d6de388e224a38c6d6ae6906b204fb8c61c3518af4d8080018c9790b",
+      "size": 243,
+      "normalized_sha256": "754613e1d6de388e224a38c6d6ae6906b204fb8c61c3518af4d8080018c9790b"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_light_emissive.obj": {
+      "role": "index",
+      "sha256": "4793135b9f397cbaf00d5a2b8f56bed0049f83e5245223cf3b1a7aa3bb363bd0",
+      "size": 3565,
+      "normalized_sha256": "4793135b9f397cbaf00d5a2b8f56bed0049f83e5245223cf3b1a7aa3bb363bd0"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_steel_dark.mtl": {
+      "role": "index",
+      "sha256": "ab37af7db0fc77a5d0ef957dad6ee7577aeb760b65e746b1c71ec1373a613dc0",
+      "size": 239,
+      "normalized_sha256": "ab37af7db0fc77a5d0ef957dad6ee7577aeb760b65e746b1c71ec1373a613dc0"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_steel_dark.obj": {
+      "role": "index",
+      "sha256": "20f32f6297f7efcc8d426d1259a2d3e64b3131f8585aa0f3960539f4e244b46a",
+      "size": 17750,
+      "normalized_sha256": "20f32f6297f7efcc8d426d1259a2d3e64b3131f8585aa0f3960539f4e244b46a"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_teal_panel.mtl": {
+      "role": "index",
+      "sha256": "d2c7ec4dc873cee486763a6f7c4f412d6d698508502745f6a07c5ba05c157f3a",
+      "size": 239,
+      "normalized_sha256": "d2c7ec4dc873cee486763a6f7c4f412d6d698508502745f6a07c5ba05c157f3a"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_teal_panel.obj": {
+      "role": "index",
+      "sha256": "71f697eb79df3abeda957137c31205ceacf3870dbc7df4c0695f4e41a6f12b42",
+      "size": 719,
+      "normalized_sha256": "71f697eb79df3abeda957137c31205ceacf3870dbc7df4c0695f4e41a6f12b42"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_wall_plaster.mtl": {
+      "role": "index",
+      "sha256": "ed0e252f364d886490c9cf57b17075de5aa9b16589b5fd17251bb96f8c57b893",
+      "size": 240,
+      "normalized_sha256": "ed0e252f364d886490c9cf57b17075de5aa9b16589b5fd17251bb96f8c57b893"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_wall_plaster.obj": {
+      "role": "index",
+      "sha256": "49b6f31296be5e58c7d231e17ea4135276e555a5ad2483d7e55dddb1f5d6e970",
+      "size": 5717,
+      "normalized_sha256": "49b6f31296be5e58c7d231e17ea4135276e555a5ad2483d7e55dddb1f5d6e970"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_wood_crate.mtl": {
+      "role": "index",
+      "sha256": "74126ddcee1d585130899ce1550522808e686023e87465ef5924820affe067c3",
+      "size": 239,
+      "normalized_sha256": "74126ddcee1d585130899ce1550522808e686023e87465ef5924820affe067c3"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/corridor_atrium_wood_crate.obj": {
+      "role": "index",
+      "sha256": "352ac8d5163d72190da30062a4e3e37ca4d621db3c58d0d11ed06d245bbd6f13",
+      "size": 2123,
+      "normalized_sha256": "352ac8d5163d72190da30062a4e3e37ca4d621db3c58d0d11ed06d245bbd6f13"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_floor_concrete.mtl": {
+      "role": "index",
+      "sha256": "ca33f6aac72b4c1a0518e9d6bfc21a26d7f4be835abcceb2e4af83796282afc3",
+      "size": 242,
+      "normalized_sha256": "ca33f6aac72b4c1a0518e9d6bfc21a26d7f4be835abcceb2e4af83796282afc3"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_floor_concrete.obj": {
+      "role": "index",
+      "sha256": "fef07763ef0b92d406b9b8792525b59ed7088d55af081584cbccd157b8eac075",
+      "size": 732,
+      "normalized_sha256": "fef07763ef0b92d406b9b8792525b59ed7088d55af081584cbccd157b8eac075"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_light_emissive.mtl": {
+      "role": "index",
+      "sha256": "754613e1d6de388e224a38c6d6ae6906b204fb8c61c3518af4d8080018c9790b",
+      "size": 243,
+      "normalized_sha256": "754613e1d6de388e224a38c6d6ae6906b204fb8c61c3518af4d8080018c9790b"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_light_emissive.obj": {
+      "role": "index",
+      "sha256": "3cb154756a6d32f87bd91f99414800ca9354184b2c18b4caa179a1ce88ba4a1d",
+      "size": 4279,
+      "normalized_sha256": "3cb154756a6d32f87bd91f99414800ca9354184b2c18b4caa179a1ce88ba4a1d"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_safety_orange.mtl": {
+      "role": "index",
+      "sha256": "2e73f0bc48ee1e34a77c09d859664dcd4197b6a3da2a9f235c7105218adb0c89",
+      "size": 242,
+      "normalized_sha256": "2e73f0bc48ee1e34a77c09d859664dcd4197b6a3da2a9f235c7105218adb0c89"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_safety_orange.obj": {
+      "role": "index",
+      "sha256": "696e9bb0dfcc8138fa84966ec48e6f5126659a15ce42655a95b0fb82342f2198",
+      "size": 38204,
+      "normalized_sha256": "696e9bb0dfcc8138fa84966ec48e6f5126659a15ce42655a95b0fb82342f2198"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_steel_dark.mtl": {
+      "role": "index",
+      "sha256": "ab37af7db0fc77a5d0ef957dad6ee7577aeb760b65e746b1c71ec1373a613dc0",
+      "size": 239,
+      "normalized_sha256": "ab37af7db0fc77a5d0ef957dad6ee7577aeb760b65e746b1c71ec1373a613dc0"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_steel_dark.obj": {
+      "role": "index",
+      "sha256": "45f2915249c18c1c32a5fe2303f58bd0b277652ae14579f0bad730375482c647",
+      "size": 41366,
+      "normalized_sha256": "45f2915249c18c1c32a5fe2303f58bd0b277652ae14579f0bad730375482c647"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_teal_panel.mtl": {
+      "role": "index",
+      "sha256": "d2c7ec4dc873cee486763a6f7c4f412d6d698508502745f6a07c5ba05c157f3a",
+      "size": 239,
+      "normalized_sha256": "d2c7ec4dc873cee486763a6f7c4f412d6d698508502745f6a07c5ba05c157f3a"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_teal_panel.obj": {
+      "role": "index",
+      "sha256": "4c6121c1cb031be3cbe6104c382232b00f191cf9865e8abe465fffce1f2d8615",
+      "size": 3554,
+      "normalized_sha256": "4c6121c1cb031be3cbe6104c382232b00f191cf9865e8abe465fffce1f2d8615"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_wall_plaster.mtl": {
+      "role": "index",
+      "sha256": "ed0e252f364d886490c9cf57b17075de5aa9b16589b5fd17251bb96f8c57b893",
+      "size": 240,
+      "normalized_sha256": "ed0e252f364d886490c9cf57b17075de5aa9b16589b5fd17251bb96f8c57b893"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_wall_plaster.obj": {
+      "role": "index",
+      "sha256": "b4bfc1155f485db0945b5759b61a753e1a70e54d1383ca614fae9148d1981732",
+      "size": 2851,
+      "normalized_sha256": "b4bfc1155f485db0945b5759b61a753e1a70e54d1383ca614fae9148d1981732"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_wood_crate.mtl": {
+      "role": "index",
+      "sha256": "74126ddcee1d585130899ce1550522808e686023e87465ef5924820affe067c3",
+      "size": 239,
+      "normalized_sha256": "74126ddcee1d585130899ce1550522808e686023e87465ef5924820affe067c3"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/meshes/warehouse_lab_wood_crate.obj": {
+      "role": "index",
+      "sha256": "64fc8081c0169e06d25f15d96dcf8f059cbda02a0b14f1fd9671f68023b443d8",
+      "size": 7843,
+      "normalized_sha256": "64fc8081c0169e06d25f15d96dcf8f059cbda02a0b14f1fd9671f68023b443d8"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/warehouse_lab.world": {
+      "role": "index",
+      "sha256": "96d1cbebced4f13d35edcf03146e13ae327ffad73c1e1a464391aa16daf7ef8c",
+      "size": 5373,
+      "normalized_sha256": "96d1cbebced4f13d35edcf03146e13ae327ffad73c1e1a464391aa16daf7ef8c"
+    },
+    "src/fusionlynx/fusionlynx_gazebo/worlds/warehouse_lab_cyberpunk.world": {
+      "role": "index",
+      "sha256": "fe5fe4e830e2818e744d592fe0878486199fd37225bc507a30cc1b38bf9c6662",
+      "size": 11089,
+      "normalized_sha256": "fe5fe4e830e2818e744d592fe0878486199fd37225bc507a30cc1b38bf9c6662"
+    },
     "src/fusionlynx/fusionlynx_mapping/CMakeLists.txt": {
       "role": "index",
       "sha256": "616b0b8c017dad8f5fc166fc1fa1cde463f17075f30bac1089c92cd83278c5d4",
@@ -416,9 +836,9 @@
     },
     "src/fusionlynx/fusionlynx_mapping/README.md": {
       "role": "index",
-      "sha256": "b567a6238799dd5a2b28899a898c39f786c3eb8de5730ca7eb82d0ce75aaa65c",
-      "size": 4339,
-      "normalized_sha256": "b567a6238799dd5a2b28899a898c39f786c3eb8de5730ca7eb82d0ce75aaa65c"
+      "sha256": "7f5a294872228a5d6f539edcf2f3dd356c2839a4bfff3863a5221d601899b02a",
+      "size": 5584,
+      "normalized_sha256": "7f5a294872228a5d6f539edcf2f3dd356c2839a4bfff3863a5221d601899b02a"
     },
     "src/fusionlynx/fusionlynx_mapping/launch/mapping.launch.py": {
       "role": "index",
@@ -440,9 +860,9 @@
     },
     "src/fusionlynx/fusionlynx_slam/README.md": {
       "role": "index",
-      "sha256": "1eb2f5ea6f1cb23c7a1df4cf869555ee0d38fcb092240bfb08f6621f249e2f74",
-      "size": 5863,
-      "normalized_sha256": "1eb2f5ea6f1cb23c7a1df4cf869555ee0d38fcb092240bfb08f6621f249e2f74"
+      "sha256": "abb759290c24ab0a65e30356e3550e939c4fc6faeffabd6afd6c62520c4f98b5",
+      "size": 7623,
+      "normalized_sha256": "abb759290c24ab0a65e30356e3550e939c4fc6faeffabd6afd6c62520c4f98b5"
     },
     "src/fusionlynx/fusionlynx_slam/config/fusionlynx_slam.yaml": {
       "role": "index",
@@ -494,9 +914,9 @@
     },
     "src/fusionlynx/state_fusion_backend/README.md": {
       "role": "index",
-      "sha256": "510de326456302587a2539ce059f8972aaeda60583be3f1d08103c80386508e3",
-      "size": 8321,
-      "normalized_sha256": "510de326456302587a2539ce059f8972aaeda60583be3f1d08103c80386508e3"
+      "sha256": "62cdc71e0d604bfa10484ca9803f9a81bf7ab7c145923c2ade9ffe6da409cb34",
+      "size": 10742,
+      "normalized_sha256": "62cdc71e0d604bfa10484ca9803f9a81bf7ab7c145923c2ade9ffe6da409cb34"
     },
     "src/fusionlynx/state_fusion_backend/config/state_fusion_backend.yaml": {
       "role": "index",
@@ -818,9 +1238,9 @@
     },
     "src/unitree_lidar_ros2/README.md": {
       "role": "index",
-      "sha256": "10428c955eb50f12b95a4ad35f3447ad70ce6c98dbc42b5d12aeba75ab8e1c71",
-      "size": 945,
-      "normalized_sha256": "10428c955eb50f12b95a4ad35f3447ad70ce6c98dbc42b5d12aeba75ab8e1c71"
+      "sha256": "4bf1d0116f56e8e1a47c48dc2069d7f582a8a957ea4e9eccded86818078f15b8",
+      "size": 5253,
+      "normalized_sha256": "4bf1d0116f56e8e1a47c48dc2069d7f582a8a957ea4e9eccded86818078f15b8"
     },
     "src/unitree_lidar_ros2/include/unitree_lidar_ros2.hpp": {
       "role": "index",
@@ -854,9 +1274,9 @@
     },
     "tools/mineru_mcp/README.md": {
       "role": "index",
-      "sha256": "841ab984a69b7a89570f3298373a94d06bae2b1c52e4d0dfac8939595a39f2a6",
-      "size": 819,
-      "normalized_sha256": "841ab984a69b7a89570f3298373a94d06bae2b1c52e4d0dfac8939595a39f2a6"
+      "sha256": "9cdb7a2ff1d69b4565f2ae04883976587b9c0798f3e058bbb09840af5e77fe80",
+      "size": 3245,
+      "normalized_sha256": "9cdb7a2ff1d69b4565f2ae04883976587b9c0798f3e058bbb09840af5e77fe80"
     },
     "tools/mineru_mcp/server.py": {
       "role": "index",

@@ -1,7 +1,7 @@
 #AOCI-ROOT-MANIFEST: 1
 #Format-Version: cognition-volumes/v1
 #Locale: zh-CN
-#Project: ros2_ws
-#Global-Invariants: -
+#Project: FusionLynx ROS 2 Humble 集成工作区：面向 MotionCore 麦克纳姆轮机器人，集成 4D UniLidar L2、FAST-LIO、GTSAM 固定滞后轮速/LIO 融合、RTAB-Map 建图定位与 Gazebo/Nav2 闭环仿真评测。
+#Global-Invariants: state_fusion_backend 唯一拥有 odom->base_link 与权威 /odom，RTAB-Map 唯一拥有 map->odom，URDF/Xacro 为传感器外参唯一真源，FAST-LIO 禁用竞争动态 TF；persistent_map_viz_node 仅作 Gazebo RViz2 叠加层；严禁直推 main、绕过 .githooks 或提交论文/大文件/构建产物。
 #Volume: id=meta kind=meta path=aoci.meta.txt format=meta-v1 depends=- state=enabled
 #Volume: id=code kind=code path=aoci.code.txt format=object-fras-v2 depends=meta state=enabled
